@@ -1,0 +1,69 @@
+{
+  "name": "wp-publication-checklist",
+  "license": "GPL-2.0-or-later",
+  "main": "plugin.php",
+  "engines": {
+    "node": "24",
+    "npm": "11"
+  },
+  "scripts": {
+    "build": "alley-build build",
+    "create-entry": "npx @alleyinteractive/create-entry@latest -n wp-publication-checklist -t wp-publication-checklist",
+    "create-slotfill": "npx @alleyinteractive/create-entry -s -n wp-publication-checklist -t wp-publication-checklist",
+    "check-types": "tsc --noEmit",
+    "eslint": "eslint --ext .jsx --ext .js --ext .ts --ext .tsx .",
+    "eslint:fix": "eslint --ext .jsx --ext .js --ext .ts --ext .tsx . --fix",
+    "jest": "jest --passWithNoTests",
+    "jest:watch": "jest --watch",
+    "packages-update": "alley-build packages-update --dist-tag=wp-7.0",
+    "postinstall": "rm -rf node_modules/.cache/babel-loader && rm -rf node_modules/.cache/webpack",
+    "release": "npx @alleyinteractive/create-release@latest",
+    "start": "alley-build start",
+    "start:hot": "alley-build start --hot",
+    "stylelint": "stylelint \"**/*.scss\" --allow-empty-input",
+    "stylelint:fix": "stylelint --fix \"**/*.scss\"",
+    "test": "npm run check-types && npm run eslint && npm run stylelint && npm run jest"
+  },
+  "dependencies": {
+    "@wordpress/api-fetch": "^7.40.2",
+    "@wordpress/components": "^32.2.2",
+    "@wordpress/core-data": "^7.40.3",
+    "@wordpress/data": "^10.40.2",
+    "@wordpress/editor": "^14.40.3",
+    "@wordpress/element": "^6.40.2",
+    "@wordpress/hooks": "^4.40.2",
+    "@wordpress/i18n": "^6.13.2",
+    "@wordpress/icons": "^11.7.2",
+    "@wordpress/notices": "^5.40.2",
+    "@wordpress/plugins": "^7.40.2",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@alleyinteractive/build-tool": "^0.3.0",
+    "@alleyinteractive/eslint-config": "^0.2.0",
+    "@alleyinteractive/stylelint-config": "^0.0.2",
+    "@alleyinteractive/tsconfig": "^0.3.0",
+    "@babel/preset-env": "^7.28.3",
+    "@types/jest": "^30.0.0",
+    "@wordpress/babel-preset-default": "^8.40.1",
+    "ajv": "^8.17.1",
+    "babel-jest": "^30.1.1",
+    "jest": "^30.2.0",
+    "ts-jest": "^29.4.5",
+    "typescript": "^5.9.3",
+    "webpack-cli": "^6.0.1"
+  },
+  "overrides": {
+    "browserslist": "^4.28.7",
+    "fast-uri": "^3.1.5",
+    "htmlparser2": {
+      "domutils": "^4.1.0"
+    },
+    "js-yaml@^4": "^4.3.2",
+    "nanoid": "^3.3.18",
+    "postcss": "^8.5.23",
+    "seroval": "^1.5.3",
+    "source-map-js": "^1.2.2"
+  }
+}

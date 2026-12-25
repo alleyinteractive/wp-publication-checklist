@@ -1,0 +1,40 @@
+.publication-checklist {
+  &__heading {
+    font-size: 11px;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+
+  &__list {
+    margin: 0 0 16px;
+  }
+
+  &__item {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    > svg {
+      fill: currentcolor;
+      flex-shrink: 0;
+    }
+
+    &.is-passing > svg {
+      color: #008a20;
+    }
+
+    &.is-failing > svg {
+      color: #cc1818;
+    }
+
+    &.is-warning > svg {
+      color: #996800;
+    }
+  }
+
+  &__item &__help {
+    color: #757575;
+    font-size: 12px;
+    margin: 2px 0 0;
+  }
+}

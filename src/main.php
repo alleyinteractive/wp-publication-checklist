@@ -1,0 +1,27 @@
+<?php
+/**
+ * The main plugin function
+ *
+ * @package wp-publication-checklist
+ */
+
+declare(strict_types=1);
+
+namespace Alley\WP\WP_Publication_Checklist;
+
+use Alley\WP\Features\Group;
+
+/**
+ * Instantiate the plugin.
+ */
+function main(): void {
+	$registry = Checklist_Registry::instance();
+
+	$plugin = new Group(
+		new Features\Editor_Assets(),
+		new Features\Enforce_Checklist( $registry ),
+		new Features\Rest_Endpoint( $registry ),
+	);
+
+	$plugin->boot();
+}
