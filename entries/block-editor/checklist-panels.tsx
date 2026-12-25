@@ -6,12 +6,16 @@ import {
 } from '@wordpress/editor';
 import { useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
+import { store as preferencesStore } from '@wordpress/preferences';
 
 import { Checklist, store } from '../checklist/api';
 import { getBlockingItems } from '../checklist/checklist';
 import { useServerChecklist } from './server-checklist';
 
 const LOCK_NAME = 'wp-publication-checklist';
+const PANEL_NAME = 'checklist';
+// The editor prefixes the panel name with the plugin name.
+const PANEL_ID = `wp-publication-checklist/${PANEL_NAME}`;
 
 /**
  * Disable the publish button in the pre-publish panel. The lock also stops
@@ -42,6 +46,30 @@ function usePublishButtonLock(isBlocked: boolean) {
   }, [isLocked, lockPostSaving, unlockPostSaving]);
 }
 
+/**
+ * Open the sidebar panel the first time someone sees it. The editor remembers it from then on.
+ */
+function useOpenOnce(hasItems: boolean) {
+  const { set } = useDispatch(preferencesStore);
+  const { toggleEditorPanelOpened } = useDispatch(editorStore);
+  const { hasOpened, isOpen } = useSelect((select) => ({
+    hasOpened: !!select(preferencesStore).get('wp-publication-checklist', 'hasOpenedPanel'),
+    isOpen: select(editorStore).isEditorPanelOpened(PANEL_ID),
+  }), []);
+
+  useEffect(() => {
+    if (!hasItems || hasOpened) {
+      return;
+    }
+
+    set('wp-publication-checklist', 'hasOpenedPanel', true);
+
+    if (!isOpen) {
+      toggleEditorPanelOpened(PANEL_ID);
+    }
+  }, [hasItems, hasOpened, isOpen, set, toggleEditorPanelOpened]);
+}
+
 export default function ChecklistPanels() {
   useServerChecklist();
 
@@ -58,6 +86,8 @@ export default function ChecklistPanels() {
 
   usePublishButtonLock(isEnforced && getBlockingItems(items).length > 0);
 
+  useOpenOnce(items.length > 0);
+
   if (items.length === 0) {
     return null;
   }
@@ -71,10 +101,10 @@ export default function ChecklistPanels() {
 
   return (
     <>
-      <PluginDocumentSettingPanel name="checklist" title={title}>
+      <PluginDocumentSettingPanel name={PANEL_NAME} className="publication-checklist-panel" title={title}>
         <Checklist />
       </PluginDocumentSettingPanel>
-      <PluginPrePublishPanel title={title} initialOpen>
+      <PluginPrePublishPanel className="publication-checklist-panel" title={title} initialOpen>
         <Checklist />
       </PluginPrePublishPanel>
     </>
