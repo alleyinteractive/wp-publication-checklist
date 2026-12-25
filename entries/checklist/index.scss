@@ -1,0 +1,102 @@
+.publication-checklist {
+  &__summary {
+    margin: 0 0 8px;
+  }
+
+  &.is-complete &__summary {
+    color: #007017;
+    font-weight: 600;
+  }
+
+  &__progress {
+    background: #ddd;
+    border-radius: 2px;
+    height: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+
+    > div {
+      background: #008a20;
+      height: 100%;
+      transform-origin: left;
+    }
+  }
+
+  &__heading {
+    font-size: 11px;
+    margin: 0 0 8px;
+    text-transform: uppercase;
+  }
+
+  &__list {
+    margin: 0 0 16px;
+  }
+
+  &__item {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 8px;
+
+    > svg {
+      fill: currentcolor;
+      flex-shrink: 0;
+    }
+
+    &.is-passing > svg {
+      color: #008a20;
+    }
+
+    &.is-failing > svg {
+      color: #cc1818;
+    }
+
+    &.is-warning > svg {
+      color: #996800;
+    }
+  }
+
+  &__item &__help {
+    color: #757575;
+    font-size: 12px;
+    margin: 2px 0 0;
+  }
+}
+
+// The editor always adds plugin panels last, and has no setting to change that.
+.editor-post-publish-panel__prepublish:has(> .publication-checklist-panel),
+.editor-sidebar__panel :has(> .publication-checklist-panel) {
+  display: flex;
+  flex-direction: column;
+
+  > .publication-checklist-panel {
+    order: -1;
+  }
+}
+
+.editor-post-publish-panel__prepublish:has(> .publication-checklist-panel) {
+  > div:first-child,
+  > p {
+    order: -2;
+  }
+}
+
+[dir='rtl'] .publication-checklist__progress > div {
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication-checklist__progress > div {
+    transition: transform 300ms ease-out;
+  }
+
+  .publication-checklist__item > svg {
+    animation: publication-checklist-pop 250ms ease-out;
+  }
+
+  @keyframes publication-checklist-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  }
+}

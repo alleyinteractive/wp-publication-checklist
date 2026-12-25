@@ -1,0 +1,77 @@
+{
+  "name": "alleyinteractive/wp-publication-checklist",
+  "description": "A publication checklist for WordPress with required and optional items.",
+  "type": "wordpress-plugin",
+  "keywords": [
+    "alleyinteractive",
+    "wp-publication-checklist"
+  ],
+  "homepage": "https://github.com/alleyinteractive/wp-publication-checklist",
+  "license": "GPL-2.0-or-later",
+  "authors": [
+    {
+      "name": "Alley",
+      "email": "info@alley.com"
+    }
+  ],
+  "require": {
+    "php": "^8.4",
+    "alleyinteractive/composer-wordpress-autoloader": "^1.0",
+    "alleyinteractive/wp-type-extensions": "^5.1"
+  },
+  "require-dev": {
+    "alleyinteractive/alley-coding-standards": "^2.6",
+    "mantle-framework/testkit": "^1.24",
+    "rector/rector": "^2.0",
+    "szepeviktor/phpstan-wordpress": "^2.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "alleyinteractive/composer-wordpress-autoloader": true,
+      "dealerdirect/phpcodesniffer-composer-installer": true,
+      "pestphp/pest-plugin": true
+    },
+    "sort-packages": true
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "Alley\\WP\\Publication_Checklist\\Tests\\": "tests"
+    }
+  },
+  "extra": {
+    "wordpress-autoloader": {
+      "autoload": {
+        "Alley\\WP\\Publication_Checklist\\": "src"
+      }
+    }
+  },
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "scripts": {
+    "dev": [
+      "Composer\\Config::disableProcessTimeout",
+      "npx concurrently -c \"#93c5fd,#fdba74\" \"composer serve\" \"npm run start\" --names=server,webpack"
+    ],
+    "phpcbf": "phpcbf .",
+    "phpcs": "phpcs .",
+    "phpstan": "phpstan --memory-limit=512M",
+    "lint": [
+      "@phpcs",
+      "@phpstan",
+      "@rector"
+    ],
+    "lint:fix": [
+      "@rector:fix",
+      "@phpcbf"
+    ],
+    "phpunit": "phpunit",
+    "rector:fix": "rector process",
+    "rector": "rector process --dry-run",
+    "release": "npx @alleyinteractive/create-release@latest",
+    "serve": "command -v wp-env >/dev/null 2>&1 || npm install -g @wordpress/env && wp-env start",
+    "test": [
+      "@lint",
+      "@phpunit"
+    ]
+  }
+}
