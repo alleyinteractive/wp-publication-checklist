@@ -16,7 +16,7 @@
  * @package wp-publication-checklist
  */
 
-namespace Alley\WP\WP_Publication_Checklist;
+namespace Alley\WP\Publication_Checklist;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;

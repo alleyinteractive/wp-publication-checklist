@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist\Tests\Unit;
+namespace Alley\WP\Publication_Checklist\Tests\Unit;
 
-use Alley\WP\WP_Publication_Checklist\Checklist_Item;
-use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
-use Alley\WP\WP_Publication_Checklist\Tests\TestCase;
+use Alley\WP\Publication_Checklist\Checklist_Item;
+use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\Publication_Checklist\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use WP_Error;
 use WP_Post;

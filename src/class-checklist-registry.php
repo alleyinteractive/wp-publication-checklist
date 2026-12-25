@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist;
+namespace Alley\WP\Publication_Checklist;
 
 /**
  * Holds the registered checklist items.
@@ -73,7 +73,7 @@ final class Checklist_Registry {
 			fn ( Checklist_Item $item ): bool => in_array( $snapshot->post->post_type, $item->post_types, true ),
 		);
 
-		return array_values( array_map( fn ( Checklist_Item $item ): \Alley\WP\WP_Publication_Checklist\Checklist_Result => $item->evaluate( $snapshot ), $items ) );
+		return array_values( array_map( fn ( Checklist_Item $item ): \Alley\WP\Publication_Checklist\Checklist_Result => $item->evaluate( $snapshot ), $items ) );
 	}
 
 	/**

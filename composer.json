@@ -35,13 +35,13 @@
   },
   "autoload-dev": {
     "psr-4": {
-      "Alley\\WP\\WP_Publication_Checklist\\Tests\\": "tests"
+      "Alley\\WP\\Publication_Checklist\\Tests\\": "tests"
     }
   },
   "extra": {
     "wordpress-autoloader": {
       "autoload": {
-        "Alley\\WP\\WP_Publication_Checklist\\": "src"
+        "Alley\\WP\\Publication_Checklist\\": "src"
       }
     }
   },

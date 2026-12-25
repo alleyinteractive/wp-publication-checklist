@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist;
+namespace Alley\WP\Publication_Checklist;
 
 /**
  * The outcome of a checklist item for a post.

@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist\Features;
+namespace Alley\WP\Publication_Checklist\Features;
 
 use Alley\WP\Types\Feature;
 

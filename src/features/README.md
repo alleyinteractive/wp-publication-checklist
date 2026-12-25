@@ -4,7 +4,7 @@ Features should be PHP classes that implement the [`Alley\WP\Types\Feature`
 interface](https://github.com/alleyinteractive/wp-type-extensions/blob/main/src/types/interface-feature.php).
 
 Features should be located in the `src/features` directory of the plugin and
-have namespace `Alley\WP\WP_Publication_Checklist\Features`.
+have namespace `Alley\WP\Publication_Checklist\Features`.
 
 You can generate new features using the scaffolder: `npm run scaffold feature`.
 
@@ -57,10 +57,10 @@ lyrics would be passed in when the feature was called, as shown above.
 /**
  * Feature implementation of hello.php
  *
- * @package WP_Publication_Checklist
+ * @package Publication_Checklist
  */
 
-namespace Alley\WP\WP_Publication_Checklist\Features;
+namespace Alley\WP\Publication_Checklist\Features;
 
 use Alley\WP\Types\Feature;
 

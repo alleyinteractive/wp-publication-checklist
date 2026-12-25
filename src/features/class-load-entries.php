@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist\Features;
+namespace Alley\WP\Publication_Checklist\Features;
 
 use Alley\WP\Types\Feature;
 
-use function Alley\WP\WP_Publication_Checklist\validate_path;
+use function Alley\WP\Publication_Checklist\validate_path;
 
 /**
  * Load the built entries from the build directory.

@@ -7,12 +7,12 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist\Features;
+namespace Alley\WP\Publication_Checklist\Features;
 
 use Alley\WP\Types\Feature;
-use Alley\WP\WP_Publication_Checklist\Checklist_Registry;
-use Alley\WP\WP_Publication_Checklist\Checklist_Result;
-use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
+use Alley\WP\Publication_Checklist\Checklist_Registry;
+use Alley\WP\Publication_Checklist\Checklist_Result;
+use Alley\WP\Publication_Checklist\Post_Snapshot;
 use WP_Post;
 
 /**

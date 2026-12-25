@@ -50,9 +50,9 @@ Or download it from the [releases page](https://github.com/alleyinteractive/wp-p
 The plugin comes without any checks, because every team's list is different. Add this to a plugin or your theme's `functions.php`:
 
 ```php
-use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
+use Alley\WP\Publication_Checklist\Post_Snapshot;
 
-use function Alley\WP\WP_Publication_Checklist\register_checklist_item;
+use function Alley\WP\Publication_Checklist\register_checklist_item;
 
 add_action( 'wp_publication_checklist_init', function (): void {
 	register_checklist_item(

@@ -7,15 +7,15 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\WP_Publication_Checklist\Tests\Feature;
+namespace Alley\WP\Publication_Checklist\Tests\Feature;
 
-use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
-use Alley\WP\WP_Publication_Checklist\Tests\TestCase;
+use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\Publication_Checklist\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use WP_Error;
 
-use function Alley\WP\WP_Publication_Checklist\register_checklist_item;
-use function Alley\WP\WP_Publication_Checklist\unregister_checklist_item;
+use function Alley\WP\Publication_Checklist\register_checklist_item;
+use function Alley\WP\Publication_Checklist\unregister_checklist_item;
 
 /**
  * Tests that failing required items prevent publication.

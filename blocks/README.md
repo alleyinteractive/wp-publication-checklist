@@ -41,7 +41,7 @@ enqueued via `block.json` after block registration.
 After generating the block and building it with `npm run build`, the block will
 be added to a manifest at `build/blocks-manifest.php`. The manifest is
 configured to be loaded in the
-`Alley\WP\WP_Publication_Checklist\Features\Register_Block_Manifest` feature.
+`Alley\WP\Publication_Checklist\Features\Register_Block_Manifest` feature.
 
 Block attributes should be defined in the `block.json` file.
 [Learn more about block.json in the block editor handbook.](https://developer.wordpress.org/block-editor/reference-guides/block-api/block-metadata/)

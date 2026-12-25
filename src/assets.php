@@ -7,7 +7,7 @@
  * @package wp-publication-checklist
  */
 
-namespace Alley\WP\WP_Publication_Checklist;
+namespace Alley\WP\Publication_Checklist;
 
 /**
  * Validate file paths to prevent a PHP error if a file doesn't exist.

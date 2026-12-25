@@ -19,9 +19,9 @@ Save this as `wp-content/mu-plugins/my-checks.php`, then open a post:
 
 ```php
 <?php
-use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
+use Alley\WP\Publication_Checklist\Post_Snapshot;
 
-use function Alley\WP\WP_Publication_Checklist\register_checklist_item;
+use function Alley\WP\Publication_Checklist\register_checklist_item;
 
 add_action( 'wp_publication_checklist_init', function (): void {
 	register_checklist_item(
@@ -318,7 +318,7 @@ domReady(() => {
 Registering an ID again replaces the earlier check. To remove one that another plugin added, run after it:
 
 ```php
-use function Alley\WP\WP_Publication_Checklist\unregister_checklist_item;
+use function Alley\WP\Publication_Checklist\unregister_checklist_item;
 
 add_action( 'wp_publication_checklist_init', fn () => unregister_checklist_item( 'my-plugin/excerpt' ), 20 );
 ```
