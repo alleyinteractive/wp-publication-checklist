@@ -54,7 +54,7 @@ final readonly class Post_Snapshot {
 			$value = $request[ is_string( $taxonomy->rest_base ) && '' !== $taxonomy->rest_base ? $taxonomy->rest_base : $taxonomy->name ];
 
 			if ( is_array( $value ) ) {
-				$terms[ $taxonomy->name ] = self::clean_terms( $value );
+				$terms[ $taxonomy->name ] = self::clean_terms( $value, $taxonomy->name );
 			}
 		}
 
@@ -80,16 +80,16 @@ final readonly class Post_Snapshot {
 
 		if ( isset( $postarr['tax_input'] ) && is_array( $postarr['tax_input'] ) ) {
 			foreach ( $postarr['tax_input'] as $taxonomy => $value ) {
-				$terms[ (string) $taxonomy ] = self::clean_terms( $value );
+				$terms[ (string) $taxonomy ] = self::clean_terms( $value, (string) $taxonomy );
 			}
 		}
 
 		if ( isset( $postarr['post_category'] ) ) {
-			$terms['category'] = self::clean_terms( $postarr['post_category'] );
+			$terms['category'] = self::clean_terms( $postarr['post_category'], 'category' );
 		}
 
 		if ( isset( $postarr['tags_input'] ) ) {
-			$terms['post_tag'] ??= self::clean_terms( $postarr['tags_input'] );
+			$terms['post_tag'] ??= self::clean_terms( $postarr['tags_input'], 'post_tag' );
 		}
 
 		/**
@@ -156,20 +156,30 @@ final readonly class Post_Snapshot {
 	}
 
 	/**
-	 * Normalize term input to IDs and names, dropping the empty values that admin forms submit.
+	 * Normalize term input, dropping the empty values that admin forms submit.
 	 *
-	 * @param mixed $value Term input.
+	 * @param mixed  $value    A comma-separated list of names, or an array of IDs and names.
+	 * @param string $taxonomy Taxonomy name.
 	 * @return list<int|string>
 	 */
-	private static function clean_terms( mixed $value ): array {
-		$terms = [];
+	private static function clean_terms( mixed $value, string $taxonomy ): array {
+		$is_names = is_string( $value );
+		$terms    = [];
 
-		foreach ( is_string( $value ) ? explode( ',', $value ) : (array) $value as $term ) {
+		foreach ( $is_names ? explode( ',', $value ) : (array) $value as $term ) {
 			$term = is_scalar( $term ) ? trim( (string) $term ) : '';
 
-			if ( '' !== $term && '0' !== $term ) {
-				$terms[] = ctype_digit( $term ) ? (int) $term : $term;
+			if ( '' === $term || ( ! $is_names && '0' === $term ) ) {
+				continue;
 			}
+
+			if ( ! $is_names && ctype_digit( $term ) ) {
+				$terms[] = (int) $term;
+				continue;
+			}
+
+			$existing = get_term_by( 'name', $term, $taxonomy );
+			$terms[]  = $existing instanceof WP_Term ? $existing->term_id : $term;
 		}
 
 		return $terms;

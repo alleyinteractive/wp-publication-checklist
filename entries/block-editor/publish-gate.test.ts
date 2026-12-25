@@ -7,6 +7,7 @@ let mockStatus = 'draft';
 let mockChecklist: { enforced: boolean; items: object[] };
 
 jest.mock('@wordpress/data', () => ({
+  subscribe: () => () => {},
   dispatch: () => ({
     editPost: mockEditPost,
     createErrorNotice: mockCreateErrorNotice,
@@ -16,6 +17,7 @@ jest.mock('@wordpress/data', () => ({
   select: () => ({
     getCurrentPostAttribute: () => mockStatus,
     getItems: () => mockChecklist.items,
+    isSavingPost: () => false,
     isEnforced: () => mockChecklist.enforced,
   }),
 }));
@@ -26,7 +28,7 @@ jest.mock('@wordpress/i18n', () => ({
   __: (text: string) => text,
   sprintf: (text: string, value: string) => text.replace('%s', value),
 }));
-jest.mock('./store', () => ({ store: {} }));
+jest.mock('../checklist/api', () => ({ store: {} }));
 jest.mock('./server-checklist', () => ({ fetchServerChecklist: () => mockFetchServerChecklist() }));
 
 const failing = {

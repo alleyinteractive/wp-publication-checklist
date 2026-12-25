@@ -1,3 +1,5 @@
+import { __, sprintf } from '@wordpress/i18n';
+
 import type { ChecklistItem } from './types';
 
 const PUBLISHED_STATUSES = ['publish', 'future', 'private'];
@@ -27,6 +29,14 @@ export function mergeItems(
 
 export function getBlockingItems(items: ChecklistItem[]): ChecklistItem[] {
   return items.filter(({ passed, required }) => required && !passed);
+}
+
+export function getFailureMessage(blocking: ChecklistItem[]): string {
+  return sprintf(
+    /* translators: %s: list of checklist items */
+    __('This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist'),
+    blocking.map(({ label }) => label).join(', '),
+  );
 }
 
 /**

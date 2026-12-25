@@ -18,7 +18,9 @@ function main(): void {
 	$registry = Checklist_Registry::instance();
 
 	$plugin = new Group(
-		new Features\Editor_Assets(),
+		new Features\Register_Block_Manifest(),
+		new Features\Load_Entries( cache: 'local' !== wp_get_environment_type() ),
+		new Features\Classic_Editor( $registry ),
 		new Features\Enforce_Checklist( $registry ),
 		new Features\Rest_Endpoint( $registry ),
 	);

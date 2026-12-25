@@ -92,7 +92,17 @@ final readonly class Rest_Endpoint implements Feature {
 			}
 		}
 
-		$snapshot = Post_Snapshot::from_request( $post, $fields, $request );
+		// The classic editor sends its form fields, which hold term names and taxonomies that REST does not know about.
+		$snapshot = is_array( $request['tax_input'] )
+			? Post_Snapshot::from_postarr(
+				$post,
+				$fields,
+				[
+					'tax_input'     => $request['tax_input'],
+					'_thumbnail_id' => $request['featured_media'],
+				]
+			)
+			: Post_Snapshot::from_request( $post, $fields, $request );
 
 		return new WP_REST_Response(
 			[

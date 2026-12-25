@@ -38,6 +38,13 @@ final class Enforce_Checklist implements Feature {
 	private ?string $approved = null;
 
 	/**
+	 * Classic editor save that is held until its meta boxes are saved.
+	 *
+	 * @var array{id: int, depth: int, status: string, dates: array{post_date?: string, post_date_gmt?: string, edit_date?: bool}}|null
+	 */
+	private ?array $deferred = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param Checklist_Registry $registry Registered items.
@@ -50,6 +57,7 @@ final class Enforce_Checklist implements Feature {
 	public function boot(): void {
 		add_action( 'rest_api_init', $this->register_rest_filters( ... ) );
 		add_filter( 'wp_insert_post_data', $this->filter_insert_data( ... ), 99, 2 );
+		add_action( 'wp_after_insert_post', $this->finish_deferred( ... ), 99 );
 		add_action( 'admin_notices', $this->render_notice( ... ) );
 	}
 
@@ -93,11 +101,7 @@ final class Enforce_Checklist implements Feature {
 		if ( [] !== $blocking ) {
 			return new WP_Error(
 				'publication_checklist_failed',
-				sprintf(
-					/* translators: %s: list of checklist items */
-					__( 'This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist' ),
-					self::list_labels( $blocking ),
-				),
+				self::get_message( $blocking ),
 				[
 					'status' => 400,
 					'items'  => array_map( fn ( Checklist_Result $result ): array => $result->to_array(), $blocking ),
@@ -138,8 +142,17 @@ final class Enforce_Checklist implements Feature {
 			return $data;
 		}
 
+		if ( null !== $this->deferred && $id === $this->deferred['id'] ) {
+			++$this->deferred['depth'];
+			return $data;
+		}
+
 		if ( ! $this->should_check( $existing, $snapshot->post ) ) {
 			return $data;
+		}
+
+		if ( $this->is_classic_save( $id ) ) {
+			return $this->defer( $snapshot->post, $data, $postarr, $existing );
 		}
 
 		$blocking = $this->registry->get_blocking( $snapshot );
@@ -148,8 +161,31 @@ final class Enforce_Checklist implements Feature {
 			return $data;
 		}
 
+		// Quick Edit shows any response other than a table row as an inline error.
+		if ( doing_action( 'wp_ajax_inline-save' ) ) {
+			wp_die( esc_html( self::get_message( $blocking ) ) );
+		}
+
+		$this->queue_notice( $snapshot->post, $blocking );
+
+		return $this->hold( $data, $postarr, $existing );
+	}
+
+	/**
+	 * Change the post data to leave the post unpublished.
+	 *
+	 * @param array<string, mixed> $data     Slashed post data.
+	 * @param array<mixed>         $postarr  Slashed `wp_insert_post()` arguments.
+	 * @param WP_Post|null         $existing Post being updated.
+	 * @return array<string, mixed>
+	 */
+	private function hold( array $data, array $postarr, ?WP_Post $existing ): array {
+		$has_chosen_date = 'future' === $data['post_status']
+			|| (bool) ( $postarr['edit_date'] ?? false )
+			|| ( $existing instanceof WP_Post && '0000-00-00 00:00:00' !== $existing->post_date_gmt );
+
 		// An unset GMT date is what tells WordPress to use the current time once the post is published.
-		if ( 'future' !== $data['post_status'] && ( ! $existing instanceof WP_Post || '0000-00-00 00:00:00' === $existing->post_date_gmt ) ) {
+		if ( ! $has_chosen_date ) {
 			$data['post_date_gmt'] = '0000-00-00 00:00:00';
 		}
 
@@ -158,9 +194,85 @@ final class Enforce_Checklist implements Feature {
 			default => 'draft',
 		};
 
-		$this->queue_notice( $snapshot->post, $blocking );
-
 		return $data;
+	}
+
+	/**
+	 * Whether the classic editor form is being saved.
+	 *
+	 * @param int $id Post being saved.
+	 */
+	private function is_classic_save( int $id ): bool {
+		$submitted = $_POST['post_ID'] ?? null; // phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Core checks the nonce before saving.
+
+		return did_action( 'admin_action_editpost' ) > 0 && is_numeric( $submitted ) && (int) $submitted === $id;
+	}
+
+	/**
+	 * Hold a classic editor save until its meta boxes are saved.
+	 *
+	 * Meta boxes save on `save_post`, after the status is stored. Publishing in
+	 * a second step lets checks read what the author just entered.
+	 *
+	 * @param WP_Post              $post     Post as it would be saved.
+	 * @param array<string, mixed> $data     Slashed post data.
+	 * @param array<mixed>         $postarr  Slashed `wp_insert_post()` arguments.
+	 * @param WP_Post|null         $existing Post being updated.
+	 * @return array<string, mixed>
+	 */
+	private function defer( WP_Post $post, array $data, array $postarr, ?WP_Post $existing ): array {
+		$held  = $this->hold( $data, $postarr, $existing );
+		$dates = '0000-00-00 00:00:00' === $held['post_date_gmt'] ? [] : [
+			'post_date'     => $post->post_date,
+			'post_date_gmt' => $post->post_date_gmt,
+			'edit_date'     => true,
+		];
+
+		$this->deferred = [
+			'id'     => $post->ID,
+			'depth'  => 1,
+			'status' => $post->post_status,
+			'dates'  => $dates,
+		];
+
+		return $held;
+	}
+
+	/**
+	 * Publish a held post if it passes now that its meta boxes are saved.
+	 *
+	 * @param int $id Post ID.
+	 */
+	private function finish_deferred( int $id ): void {
+		if ( null === $this->deferred || $id !== $this->deferred['id'] ) {
+			return;
+		}
+
+		// Meta boxes can update the post again while it saves, so wait for the outermost save.
+		if ( --$this->deferred['depth'] > 0 ) {
+			return;
+		}
+
+		[ 'status' => $status, 'dates' => $dates ] = $this->deferred;
+
+		$this->deferred = null;
+		$snapshot       = Post_Snapshot::from_postarr( get_post( $id ), [ 'post_status' => $status ], [] );
+		$blocking       = $this->registry->get_blocking( $snapshot );
+
+		if ( [] !== $blocking ) {
+			$this->queue_notice( $snapshot->post, $blocking );
+			return;
+		}
+
+		$this->approved = self::approval_key( $snapshot->post );
+
+		wp_update_post(
+			[
+				'ID'          => $id,
+				'post_status' => $status,
+				...$dates,
+			]
+		);
 	}
 
 	/**
@@ -177,6 +289,7 @@ final class Enforce_Checklist implements Feature {
 
 		if (
 			! in_array( $post->post_status, self::PUBLISHED_STATUSES, true )
+			|| ! $this->registry->has_items( $post->post_type )
 			|| 'publish' === $old_status
 			|| ( 'private' === $old_status && 'private' === $post->post_status )
 		) {
@@ -274,6 +387,19 @@ final class Enforce_Checklist implements Feature {
 	 */
 	private static function approval_key( WP_Post $post ): string {
 		return "{$post->post_type}:{$post->ID}";
+	}
+
+	/**
+	 * Explain why a post cannot be published.
+	 *
+	 * @param Checklist_Result[] $blocking Failing required items.
+	 */
+	private static function get_message( array $blocking ): string {
+		return sprintf(
+			/* translators: %s: list of checklist items */
+			__( 'This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist' ),
+			self::list_labels( $blocking ),
+		);
 	}
 
 	/**

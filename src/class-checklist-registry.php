@@ -53,6 +53,15 @@ final class Checklist_Registry {
 	}
 
 	/**
+	 * Whether any item applies to a post type.
+	 *
+	 * @param string $post_type Post type.
+	 */
+	public function has_items( string $post_type ): bool {
+		return array_any( $this->items, fn ( Checklist_Item $item ): bool => in_array( $post_type, $item->post_types, true ) );
+	}
+
+	/**
 	 * Run every item that applies to the post.
 	 *
 	 * @param Post_Snapshot $snapshot The post as it would be saved.

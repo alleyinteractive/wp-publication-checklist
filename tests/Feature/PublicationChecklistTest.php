@@ -194,18 +194,19 @@ class PublicationChecklistTest extends TestCase {
 	 * Unsaved terms and featured images are visible to checks.
 	 */
 	public function test_snapshot_reads_unsaved_terms_and_media(): void {
+		$tag      = self::factory()->tag->create( [ 'name' => 'News' ] );
 		$snapshot = Post_Snapshot::from_postarr(
 			null,
 			[ 'post_type' => 'post' ],
 			[
 				'post_category' => [ '0', '5' ],
-				'tax_input'     => [ 'post_tag' => 'news, 12' ],
+				'tax_input'     => [ 'post_tag' => 'News, Unsaved' ],
 				'_thumbnail_id' => '-1',
 			]
 		);
 
 		$this->assertSame( [ 5 ], $snapshot->terms( 'category' ) );
-		$this->assertSame( [ 'news', 12 ], $snapshot->terms( 'post_tag' ) );
+		$this->assertSame( [ $tag, 'Unsaved' ], $snapshot->terms( 'post_tag' ) );
 		$this->assertSame( 0, $snapshot->featured_media() );
 	}
 
@@ -247,6 +248,100 @@ class PublicationChecklistTest extends TestCase {
 
 		$this->acting_as( 'subscriber' );
 		$this->post_json( $url )->assertForbidden();
+	}
+
+	/**
+	 * The classic editor sends form fields with term names.
+	 */
+	public function test_check_endpoint_with_classic_form(): void {
+		$id = self::factory()->post->create( [ 'post_status' => 'draft' ] );
+
+		register_checklist_item(
+			id: 'test/tag',
+			label: 'Has a tag',
+			callback: fn ( Post_Snapshot $snapshot ): bool => [ 'Unsaved' ] === $snapshot->terms( 'post_tag' ),
+		);
+
+		$this->post_json(
+			rest_url( "wp-publication-checklist/v1/posts/{$id}/check" ),
+			[ 'tax_input' => [ 'post_tag' => 'Unsaved' ] ],
+		)->assertOk()->assertJsonPath( 'items.2.passed', true );
+
+		unregister_checklist_item( 'test/tag' );
+	}
+
+	/**
+	 * Meta boxes save after the post, and their values count when publishing.
+	 */
+	public function test_classic_save_checks_meta_box_values(): void {
+		$published = 0;
+		$id        = self::factory()->post->create( [ 'post_status' => 'draft' ] );
+		$count     = function () use ( &$published ): void {
+			++$published;
+		};
+		$save_box  = function ( int $post_id ): void {
+			update_post_meta( $post_id, 'source', $_POST['source'] ); // phpcs:ignore
+		};
+		add_action( 'draft_to_publish', $count );
+		add_action( 'save_post', $save_box );
+
+		$this->submit_classic_form( $id, '' );
+		$this->assertSame( 'draft', get_post_status( $id ) );
+		$this->assertSame( 0, $published );
+
+		$this->submit_classic_form( $id, 'AP' );
+		$this->assertSame( 'publish', get_post_status( $id ) );
+		$this->assertSame( 1, $published );
+
+		remove_action( 'draft_to_publish', $count );
+		remove_action( 'save_post', $save_box );
+	}
+
+	/**
+	 * A chosen date survives the two-step save.
+	 */
+	public function test_classic_save_keeps_scheduled_date(): void {
+		$id = self::factory()->post->create( [ 'post_status' => 'draft' ] );
+		update_post_meta( $id, 'source', 'AP' );
+
+		$this->submit_classic_form(
+			$id,
+			'AP',
+			[
+				'post_date'     => '2099-01-01 10:00:00',
+				'post_date_gmt' => '2099-01-01 10:00:00',
+				'edit_date'     => true,
+			]
+		);
+
+		$this->assertSame( 'future', get_post_status( $id ) );
+		$this->assertSame( '2099-01-01 10:00:00', get_post( $id )?->post_date );
+		$this->assertNotFalse( wp_next_scheduled( 'publish_future_post', [ $id ] ) );
+	}
+
+	/**
+	 * Save a post the way the classic editor form does.
+	 *
+	 * @param int                  $id     Post ID.
+	 * @param string               $source Value of a custom meta box.
+	 * @param array<string, mixed> $args   More post arguments.
+	 */
+	private function submit_classic_form( int $id, string $source, array $args = [] ): void {
+		do_action( 'admin_action_editpost' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound
+		$_POST = [
+			'post_ID' => (string) $id,
+			'source'  => $source,
+		];
+
+		wp_update_post(
+			[
+				'ID'          => $id,
+				'post_status' => 'publish',
+				...$args,
+			]
+		);
+
+		$_POST = [];
 	}
 
 	/**

@@ -1,5 +1,4 @@
 import { useDispatch, useSelect } from '@wordpress/data';
-import { store as editorStore } from '@wordpress/editor';
 import { useEffect } from '@wordpress/element';
 
 import { store } from './store';
@@ -24,10 +23,10 @@ export default function useChecklistItem({
   postTypes = ['post'],
 }: ChecklistItemOptions): void {
   const { setItem, removeItem } = useDispatch(store);
-  const applies = useSelect((select) => {
-    const postType = select(editorStore).getCurrentPostType();
-    return !!postType && postTypes.includes(postType);
-  }, [postTypes]);
+  const applies = useSelect(
+    (select) => postTypes.includes(select(store).getPostType()),
+    [postTypes],
+  );
 
   useEffect(() => {
     if (applies) {

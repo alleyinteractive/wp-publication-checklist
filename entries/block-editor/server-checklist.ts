@@ -2,10 +2,10 @@ import apiFetch from '@wordpress/api-fetch';
 import { store as coreStore } from '@wordpress/core-data';
 import { select, useDispatch, useSelect } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
-import { useEffect } from '@wordpress/element';
+import { useEffect, useRef } from '@wordpress/element';
 
-import { store } from './store';
-import type { ServerChecklist } from './types';
+import { store } from '../checklist/api';
+import type { ServerChecklist } from '../checklist/types';
 
 const DEBOUNCE_MS = 750;
 
@@ -33,6 +33,7 @@ export function fetchServerChecklist(): Promise<ServerChecklist> {
  */
 export function useServerChecklist(): void {
   const { setServerChecklist } = useDispatch(store);
+  const hasLoaded = useRef(false);
   const { blocks, edits, postId } = useSelect((selectStore) => {
     const { getCurrentPostId, getCurrentPostType, getEditorBlocks } = selectStore(editorStore);
     const id = getCurrentPostId();
@@ -57,12 +58,13 @@ export function useServerChecklist(): void {
       try {
         const checklist = await fetchServerChecklist();
         if (!stale) {
+          hasLoaded.current = true;
           setServerChecklist(checklist);
         }
       } catch {
         // The last known results stay up, and publishing runs the checks again.
       }
-    }, DEBOUNCE_MS);
+    }, hasLoaded.current ? DEBOUNCE_MS : 0);
 
     return () => {
       stale = true;

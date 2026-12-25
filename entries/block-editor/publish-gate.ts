@@ -1,12 +1,12 @@
-import { dispatch, select } from '@wordpress/data';
+import { dispatch, select, subscribe } from '@wordpress/data';
 import { store as editorStore } from '@wordpress/editor';
 import { addFilter } from '@wordpress/hooks';
-import { __, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { store as noticesStore } from '@wordpress/notices';
 
-import { getBlockingItems, shouldCheck } from './checklist';
+import { store } from '../checklist/api';
+import { getBlockingItems, getFailureMessage, shouldCheck } from '../checklist/checklist';
 import { fetchServerChecklist } from './server-checklist';
-import { store } from './store';
 
 const NOTICE_ID = 'wp-publication-checklist';
 
@@ -20,12 +20,25 @@ interface SaveOptions {
 }
 
 /**
+ * Remove the editor's own "Publishing failed" notice, which it adds after the save ends.
+ */
+function removeGenericNotice() {
+  const unsubscribe = subscribe(() => {
+    if (!select(editorStore).isSavingPost()) {
+      unsubscribe();
+      setTimeout(() => dispatch(noticesStore).removeNotice('editor-save'));
+    }
+  });
+}
+
+/**
  * Stop the save and explain why.
  */
 function block(currentStatus: string, message: string): never {
   // The editor sets the new status before saving. If it stays, the next draft save publishes.
   dispatch(editorStore).editPost({ status: currentStatus }, { undoIgnore: true });
   dispatch(noticesStore).createErrorNotice(message, { id: NOTICE_ID });
+  removeGenericNotice();
   throw new Error(message);
 }
 
@@ -53,11 +66,7 @@ export default async function gatePublish<T extends PostEdits>(
   const blocking = isEnforced() ? getBlockingItems(getItems()) : [];
 
   if (blocking.length > 0) {
-    block(currentStatus, sprintf(
-      /* translators: %s: list of checklist items */
-      __('This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist'),
-      blocking.map(({ label }) => label).join(', '),
-    ));
+    block(currentStatus, getFailureMessage(blocking));
   }
 
   dispatch(noticesStore).removeNotice(NOTICE_ID);

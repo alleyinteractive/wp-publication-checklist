@@ -7,7 +7,8 @@
     "npm": "11"
   },
   "scripts": {
-    "build": "alley-build build",
+    "build": "alley-build build --blocks-manifest",
+    "create-block": "npx @alleyinteractive/create-block@latest -n wp-publication-checklist --skip-registration",
     "create-entry": "npx @alleyinteractive/create-entry@latest -n wp-publication-checklist -t wp-publication-checklist",
     "create-slotfill": "npx @alleyinteractive/create-entry -s -n wp-publication-checklist -t wp-publication-checklist",
     "check-types": "tsc --noEmit",
@@ -18,8 +19,9 @@
     "packages-update": "alley-build packages-update --dist-tag=wp-7.0",
     "postinstall": "rm -rf node_modules/.cache/babel-loader && rm -rf node_modules/.cache/webpack",
     "release": "npx @alleyinteractive/create-release@latest",
-    "start": "alley-build start",
-    "start:hot": "alley-build start --hot",
+    "scaffold": "npx @alleyinteractive/scaffolder@latest",
+    "start": "alley-build start --blocks-manifest",
+    "start:hot": "alley-build start --hot --blocks-manifest",
     "stylelint": "stylelint \"**/*.scss\" --allow-empty-input",
     "stylelint:fix": "stylelint --fix \"**/*.scss\"",
     "test": "npm run check-types && npm run eslint && npm run stylelint && npm run jest"
@@ -29,6 +31,7 @@
     "@wordpress/components": "^32.2.2",
     "@wordpress/core-data": "^7.40.3",
     "@wordpress/data": "^10.40.2",
+    "@wordpress/dom-ready": "^4.40.2",
     "@wordpress/editor": "^14.40.3",
     "@wordpress/element": "^6.40.2",
     "@wordpress/hooks": "^4.40.2",
@@ -50,6 +53,7 @@
     "ajv": "^8.17.1",
     "babel-jest": "^30.1.1",
     "jest": "^30.2.0",
+    "jest-environment-jsdom": "^30.5.2",
     "ts-jest": "^29.4.5",
     "typescript": "^5.9.3",
     "webpack-cli": "^6.0.1"

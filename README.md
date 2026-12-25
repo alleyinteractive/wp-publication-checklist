@@ -61,7 +61,7 @@ Checks run before the post is saved, so read from the snapshot rather than the d
 | --- | --- |
 | Title, content, status, and other post fields | `$snapshot->post` |
 | Meta | `$snapshot->meta( 'key' )` |
-| Term IDs (names for terms that don't exist yet) | `$snapshot->terms( 'category' )` |
+| Term IDs, or names for terms that don't exist yet | `$snapshot->terms( 'category' )` |
 | Featured image ID | `$snapshot->featured_media()` |
 
 Checks run repeatedly while the author types, so avoid slow work such as remote requests.
@@ -95,7 +95,9 @@ function HeadlineLength() {
 registerPlugin('my-plugin-headline-length', { render: HeadlineLength });
 ```
 
-**Items registered only in React are enforced only in the block editor.** The server cannot run them, so Quick Edit and direct REST requests skip them. Register the rule in PHP when it has to hold everywhere. An ID registered in both places has to pass both checks.
+`useChecklistItem()` also works in the classic editor. Load your script on that screen, read the values from the form instead of `core/editor`, and render the component with `createRoot()`.
+
+**Items registered only in React are enforced only while editing a post.** The server cannot run them, so Quick Edit, bulk edit, and direct REST requests skip them. Register the rule in PHP when it has to hold everywhere. An ID registered in both places has to pass both checks.
 
 ## What is enforced
 
@@ -105,10 +107,19 @@ Moving a post to published, scheduled, or private requires the checklist to pass
 | --- | --- |
 | Block editor | The save is stopped and a notice lists the failing items. |
 | REST API | A `400` response with the code `publication_checklist_failed`. |
-| Quick Edit, bulk edit, classic editor, and other `wp_insert_post()` calls | The changes are saved but the post stays unpublished, and the user sees a notice on the next admin page. |
+| Classic editor | The changes are saved but the post stays unpublished, and a notice lists the failing items. Failing React items stop the form from being submitted. |
+| Quick Edit | Nothing is saved, and the failing items are listed in the Quick Edit row. |
+| Bulk edit, XML-RPC, and other `wp_insert_post()` calls | The changes are saved but the post stays unpublished. In the admin, a notice lists the failing items. |
+| `wp_publish_post()` called directly | Not enforced. WordPress has no hook that can stop it. |
 | WP-CLI, cron, and imports | Not enforced. |
 
-In the classic editor, meta boxes save their values after the post. A check on such a value sees the previously saved one, so authors need to save a draft before publishing.
+### Classic editor
+
+Post types that have at least one PHP item get a Publication checklist box. It updates while the author edits the title, content, excerpt, terms, and featured image.
+
+Values in custom meta boxes are checked when the post is saved. Publishing takes two steps so that checks see what the author just entered: the post is saved with its meta boxes, then published if it passes. This means `save_post` runs twice when a post is published from the classic editor.
+
+In the block editor, custom meta boxes save after the post is published, so checks see their previously saved values. Register the meta with `show_in_rest` and edit it from a sidebar panel to have it checked live.
 
 Use the `wp_publication_checklist_enforce` filter to change when the checklist applies. It covers the block editor too:
 
@@ -125,6 +136,8 @@ composer dev   # wp-env and the asset watcher
 composer test  # phpcs, phpstan, rector, and phpunit
 npm run test   # types, eslint, stylelint, and jest
 ```
+
+The plugin is built on [create-wordpress-plugin](https://github.com/alleyinteractive/create-wordpress-plugin) and [alley-scripts](https://github.com/alleyinteractive/alley-scripts). Use `npm run create-entry`, `npm run create-slotfill`, and `npm run scaffold` to add entry points and features.
 
 ## Releasing the Plugin
 
