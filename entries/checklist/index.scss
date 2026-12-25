@@ -1,6 +1,25 @@
 .publication-checklist {
   &__summary {
-    margin: 0 0 12px;
+    margin: 0 0 8px;
+  }
+
+  &.is-complete &__summary {
+    color: #007017;
+    font-weight: 600;
+  }
+
+  &__progress {
+    background: #ddd;
+    border-radius: 2px;
+    height: 4px;
+    margin-bottom: 16px;
+    overflow: hidden;
+
+    > div {
+      background: #008a20;
+      height: 100%;
+      transform-origin: left;
+    }
   }
 
   &__heading {
@@ -40,5 +59,26 @@
     color: #757575;
     font-size: 12px;
     margin: 2px 0 0;
+  }
+}
+
+[dir='rtl'] .publication-checklist__progress > div {
+  transform-origin: right;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .publication-checklist__progress > div {
+    transition: transform 300ms ease-out;
+  }
+
+  .publication-checklist__item > svg {
+    animation: publication-checklist-pop 250ms ease-out;
+  }
+
+  @keyframes publication-checklist-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
   }
 }

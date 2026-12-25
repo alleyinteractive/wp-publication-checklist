@@ -22,82 +22,41 @@ A publication checklist with required and optional items. A post cannot be publi
 composer require alleyinteractive/wp-publication-checklist
 ```
 
-The plugin has no items of its own. Register them in PHP, in React, or both.
+The plugin has no checks of its own. You register the ones your newsroom needs.
 
-## Registering items in PHP
-
-Items registered in PHP run live in the editor and are enforced on the server.
+## Registering a check
 
 ```php
 use Alley\WP\WP_Publication_Checklist\Post_Snapshot;
 
 use function Alley\WP\WP_Publication_Checklist\register_checklist_item;
 
-add_action( 'init', function (): void {
+add_action( 'wp_publication_checklist_init', function (): void {
 	register_checklist_item(
 		id: 'my-plugin/featured-image',
 		label: __( 'Has a featured image', 'my-plugin' ),
 		callback: fn ( Post_Snapshot $snapshot ) => 0 !== $snapshot->featured_media(),
 	);
-
-	register_checklist_item(
-		id: 'my-plugin/source',
-		label: __( 'Credits a source', 'my-plugin' ),
-		callback: fn ( Post_Snapshot $snapshot ) => $snapshot->meta( 'source' )
-			? true
-			: new WP_Error( 'missing_source', __( 'Add a source in the sidebar.', 'my-plugin' ) ),
-		description: __( 'Where the story came from.', 'my-plugin' ),
-		required: false,
-		post_types: [ 'post', 'article' ],
-	);
 } );
 ```
 
-An item passes when its callback returns `true`. Return a `WP_Error` to tell the author why it failed. Items are required, and apply to the `post` post type, unless you say otherwise.
+That's all it takes. The check runs live in the editor, and posts without a featured image can't be published. Pass `required: false` to warn without blocking, and `post_types` to cover more than posts.
 
-Checks run before the post is saved, so read from the snapshot rather than the database:
-
-| Read | With |
-| --- | --- |
-| Title, content, status, and other post fields | `$snapshot->post` |
-| Meta | `$snapshot->meta( 'key' )` |
-| Term IDs, or names for terms that don't exist yet | `$snapshot->terms( 'category' )` |
-| Featured image ID | `$snapshot->featured_media()` |
-
-Checks run repeatedly while the author types, so avoid slow work such as remote requests.
-
-## Registering items in React
-
-Call `useChecklistItem()` from a component. The item exists for as long as the component is mounted. Add `wp-publication-checklist` to your script's dependencies.
+You can also register checks in React, from any component in the editor:
 
 ```tsx
-import { useSelect } from '@wordpress/data';
-import { store as editorStore } from '@wordpress/editor';
-import { registerPlugin } from '@wordpress/plugins';
-
 const { useChecklistItem } = window.wpPublicationChecklist;
 
-function HeadlineLength() {
-  const title = useSelect((select) => select(editorStore).getEditedPostAttribute('title') ?? '', []);
-
-  useChecklistItem({
-    id: 'my-plugin/headline-length',
-    label: 'Headline is under 70 characters',
-    passed: title.length < 70,
-    message: `The headline is ${title.length} characters long.`,
-    required: true,
-    postTypes: ['post'],
-  });
-
-  return null;
-}
-
-registerPlugin('my-plugin-headline-length', { render: HeadlineLength });
+useChecklistItem({
+  id: 'my-plugin/headline-length',
+  label: 'Headline is 70 characters or fewer',
+  passed: title.length <= 70,
+});
 ```
 
-`useChecklistItem()` also works in the classic editor. Load your script on that screen, read the values from the form instead of `core/editor`, and render the component with `createRoot()`.
+React checks are enforced only while editing a post, because the server can't run them. Use PHP for a rule that has to hold everywhere.
 
-**Items registered only in React are enforced only while editing a post.** The server cannot run them, so Quick Edit, bulk edit, and direct REST requests skip them. Register the rule in PHP when it has to hold everywhere. An ID registered in both places has to pass both checks.
+**[Read the full guide](docs/registering-checks.md)** for every option, copy-and-paste recipes, loading your script, testing, and troubleshooting.
 
 ## What is enforced
 
@@ -120,6 +79,8 @@ Post types that have at least one PHP item get a Publication checklist box. It u
 Values in custom meta boxes are checked when the post is saved. Publishing takes two steps so that checks see what the author just entered: the post is saved with its meta boxes, then published if it passes. This means `save_post` runs twice when a post is published from the classic editor.
 
 In the block editor, custom meta boxes save after the post is published, so checks see their previously saved values. Register the meta with `show_in_rest` and edit it from a sidebar panel to have it checked live.
+
+### Changing when it applies
 
 Use the `wp_publication_checklist_enforce` filter to change when the checklist applies. It covers the block editor too:
 

@@ -141,6 +141,13 @@ class PublicationChecklistTest extends TestCase {
 	}
 
 	/**
+	 * Items can be registered on the plugin's own hook.
+	 */
+	public function test_init_hook_fires(): void {
+		$this->assertSame( 1, did_action( 'wp_publication_checklist_init' ) );
+	}
+
+	/**
 	 * Other post types are not affected.
 	 */
 	public function test_items_only_apply_to_their_post_types(): void {

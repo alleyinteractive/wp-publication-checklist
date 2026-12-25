@@ -26,4 +26,15 @@ function main(): void {
 	);
 
 	$plugin->boot();
+
+	add_action(
+		'init',
+		function (): void {
+			/**
+			 * Fires when checklist items should be registered, after post types and taxonomies are.
+			 */
+			do_action( 'wp_publication_checklist_init' );
+		},
+		20
+	);
 }
