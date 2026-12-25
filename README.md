@@ -39,6 +39,7 @@ Publishing from the posts list follows the rules too, and the reason appears rig
 **1. Install the plugin**
 
 ```bash
+composer config repositories.wp-publication-checklist vcs https://github.com/alleyinteractive/wp-publication-checklist
 composer require alleyinteractive/wp-publication-checklist
 ```
 
