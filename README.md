@@ -12,7 +12,7 @@ Every newsroom has a list of things a story needs before it goes live. WP Public
 
 - **Your standards hold on deadline.** A required item stops the story from being published. An optional one is a nudge, and never gets in the way.
 - **Authors always know what's left.** The list updates as they type and says how to fix each item, so nobody has to guess why Publish is gray.
-- **There's no side door.** The block editor, classic editor, Quick Edit, bulk edit, and REST API all follow the same rules.
+- **The rules are the same everywhere editors work.** The block editor, classic editor, Quick Edit, bulk edit, and REST API all enforce the checks you register in PHP.
 - **It stays out of the way.** Drafts always save, and stories that are already live can always be corrected.
 - **Developers add a rule in minutes.** A check is a label and a function, in PHP or React.
 
