@@ -1,0 +1,28 @@
+<?php
+
+/**
+ * {{ psr4ClassName inputs.featureName }} test class file
+ */
+
+declare(strict_types=1);
+
+namespace Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Tests\Feature") "_" "" }};
+
+use Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Features") "_" "" }}\\{{ psr4ClassName inputs.featureName }};
+use Alley\WP\PublicationChecklist\Tests\TestCase;
+
+/**
+ * Test for the {{ psr4ClassName inputs.featureName }} class.
+ *
+ * @link https://mantle.alley.com/docs/testing
+ */
+class {{ psr4ClassName inputs.featureName suffix="Test" }} extends TestCase
+{
+    /**
+     * An example test for the feature.
+     */
+    public function test_example(): void
+    {
+        $this->assertTrue(true);
+    }
+}
