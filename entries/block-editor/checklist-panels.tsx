@@ -1,21 +1,19 @@
+import { PanelBody } from '@wordpress/components';
 import { useDispatch, useSelect } from '@wordpress/data';
 import {
-  PluginDocumentSettingPanel,
   PluginPrePublishPanel,
+  PluginSidebar,
   store as editorStore,
 } from '@wordpress/editor';
 import { useEffect } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
-import { store as preferencesStore } from '@wordpress/preferences';
+import { caution, Icon, published } from '@wordpress/icons';
 
 import { Checklist, store } from '../checklist/api';
-import { getBlockingItems } from '../checklist/checklist';
+import { getBlockingItems, getTitle } from '../checklist/checklist';
 import { useServerChecklist } from './server-checklist';
 
 const LOCK_NAME = 'wp-publication-checklist';
-const PANEL_NAME = 'checklist';
-// The editor prefixes the panel name with the plugin name.
-const PANEL_ID = `wp-publication-checklist/${PANEL_NAME}`;
 
 /**
  * Disable the publish button in the pre-publish panel. The lock also stops
@@ -46,30 +44,6 @@ function usePublishButtonLock(isBlocked: boolean) {
   }, [isLocked, lockPostSaving, unlockPostSaving]);
 }
 
-/**
- * Open the sidebar panel the first time someone sees it. The editor remembers it from then on.
- */
-function useOpenOnce(hasItems: boolean) {
-  const { set } = useDispatch(preferencesStore);
-  const { toggleEditorPanelOpened } = useDispatch(editorStore);
-  const { hasOpened, isOpen } = useSelect((select) => ({
-    hasOpened: !!select(preferencesStore).get('wp-publication-checklist', 'hasOpenedPanel'),
-    isOpen: select(editorStore).isEditorPanelOpened(PANEL_ID),
-  }), []);
-
-  useEffect(() => {
-    if (!hasItems || hasOpened) {
-      return;
-    }
-
-    set('wp-publication-checklist', 'hasOpenedPanel', true);
-
-    if (!isOpen) {
-      toggleEditorPanelOpened(PANEL_ID);
-    }
-  }, [hasItems, hasOpened, isOpen, set, toggleEditorPanelOpened]);
-}
-
 export default function ChecklistPanels() {
   useServerChecklist();
 
@@ -84,26 +58,49 @@ export default function ChecklistPanels() {
     setPostType(postType ?? '');
   }, [postType, setPostType]);
 
-  usePublishButtonLock(isEnforced && getBlockingItems(items).length > 0);
+  const remaining = getBlockingItems(items).length;
 
-  useOpenOnce(items.length > 0);
+  usePublishButtonLock(isEnforced && remaining > 0);
 
   if (items.length === 0) {
     return null;
   }
 
   const title = sprintf(
-    /* translators: 1: number of passing items, 2: total number of items */
-    __('Publication checklist (%1$d/%2$d)', 'wp-publication-checklist'),
+    /* translators: 1: checklist title, 2: number of passing items, 3: total number of items */
+    __('%1$s (%2$d/%3$d)', 'wp-publication-checklist'),
+    getTitle(),
     items.filter(({ passed }) => passed).length,
     items.length,
   );
 
   return (
     <>
-      <PluginDocumentSettingPanel name={PANEL_NAME} className="publication-checklist-panel" title={title}>
-        <Checklist />
-      </PluginDocumentSettingPanel>
+      <PluginSidebar
+        name="checklist"
+        title={remaining > 0
+          ? sprintf(
+            /* translators: 1: checklist title, 2: number of required items that do not pass */
+            __('%1$s: %2$d to fix', 'wp-publication-checklist'),
+            getTitle(),
+            remaining,
+          )
+          : sprintf(
+            /* translators: %s: checklist title */
+            __('%s: ready', 'wp-publication-checklist'),
+            getTitle(),
+          )}
+        icon={(
+          <Icon
+            icon={remaining > 0 ? caution : published}
+            className={`publication-checklist-status ${remaining > 0 ? 'is-failing' : 'is-passing'}`}
+          />
+        )}
+      >
+        <PanelBody>
+          <Checklist />
+        </PanelBody>
+      </PluginSidebar>
       <PluginPrePublishPanel className="publication-checklist-panel" title={title} initialOpen>
         <Checklist />
       </PluginPrePublishPanel>

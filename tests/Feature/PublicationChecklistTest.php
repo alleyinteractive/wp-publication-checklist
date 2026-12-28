@@ -148,6 +148,49 @@ class PublicationChecklistTest extends TestCase {
 	}
 
 	/**
+	 * The capability lets a user publish a failing post, and administrators do not have it by default.
+	 */
+	public function test_capability_bypasses_checklist(): void {
+		$id    = self::factory()->post->create( [ 'post_status' => 'draft' ] );
+		$url   = rest_url( "wp/v2/posts/{$id}" );
+		$check = rest_url( "wp-publication-checklist/v1/posts/{$id}/check" );
+
+		$this->post_json( $url, [ 'status' => 'publish' ] )->assertStatus( 400 );
+
+		wp_get_current_user()->add_cap( 'bypass_publication_checklist' );
+
+		$this->post_json( $check )->assertOk()->assertJsonPath( 'enforced', false )->assertJsonPath( 'items.0.passed', false );
+		$this->post_json( $url, [ 'status' => 'publish' ] )->assertOk()->assertJsonPath( 'status', 'publish' );
+	}
+
+	/**
+	 * Sites can replace the text that authors see.
+	 */
+	public function test_messages_can_be_replaced(): void {
+		$replace = fn ( array $messages ): array => [
+			...$messages,
+			'blocked'       => 'Fix first: %s',
+			'not_published' => '%1$s needs: %2$s',
+		];
+		add_filter( 'wp_publication_checklist_messages', $replace );
+
+		$id = self::factory()->post->create( [ 'post_status' => 'draft' ] );
+		$this->post_json( rest_url( "wp/v2/posts/{$id}" ), [ 'status' => 'publish' ] )
+			->assertStatus( 400 )
+			->assertJsonPath( 'message', 'Fix first: Has a source' );
+
+		wp_insert_post(
+			[
+				'post_title'  => 'New',
+				'post_status' => 'publish',
+			]
+		);
+		$this->assertSame( [ 'New needs: Has a source' ], get_transient( 'wp_publication_checklist_' . get_current_user_id() ) );
+
+		remove_filter( 'wp_publication_checklist_messages', $replace );
+	}
+
+	/**
 	 * Other post types are not affected.
 	 */
 	public function test_items_only_apply_to_their_post_types(): void {

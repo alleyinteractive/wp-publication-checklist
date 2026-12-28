@@ -22,6 +22,16 @@ Every newsroom has a list of things a story needs before it goes live. WP Public
 
 ## Works wherever you publish
 
+### Block editor
+
+An icon in the toolbar shows whether the story is ready: a green check, or a red exclamation point while something required is missing. Click it to open the checklist at any time. The same list appears when the author goes to publish.
+
+| Not yet | Ready to go |
+| :---: | :---: |
+| <img src="docs/images/toolbar-not-ready.png" width="350" alt="The editor toolbar with a red exclamation point icon beside the Publish button"> | <img src="docs/images/toolbar-ready.png" width="350" alt="The editor toolbar with a green check icon beside the Publish button"> |
+
+![The checklist open in its own sidebar, titled "Publication checklist: 2 to fix", with one required item passing and two that need attention.](docs/images/sidebar.png)
+
 ### Classic editor
 
 The same live checklist, in a box beside the story. If something is missing, the work is saved as a draft and a notice says what to fix.
@@ -118,6 +128,7 @@ Moving a post to published, scheduled, or private requires the checklist to pass
 | Quick Edit | Nothing is saved, and the failing items are listed in the Quick Edit row. |
 | Bulk edit, XML-RPC, and other `wp_insert_post()` calls | The changes are saved but the post stays unpublished. In the admin, a notice lists the failing items. |
 | `wp_publish_post()` called directly | Not enforced. WordPress has no hook that can stop it. |
+| Users who can [bypass the checklist](#letting-people-bypass-it) | Not enforced. |
 | WP-CLI, cron, and imports | Not enforced. |
 
 ### Custom meta boxes
@@ -126,14 +137,52 @@ The classic editor shows the checklist on post types that have at least one PHP 
 
 In the block editor, custom meta boxes save after the post is published, so checks see their previously saved values. Register the meta with `show_in_rest` and edit it from a sidebar panel to have it checked live.
 
+### Letting people bypass it
+
+Users with the `bypass_publication_checklist` capability can publish while required items fail. They still see the checklist, with a note that they can publish anyway.
+
+On multisite, super admins have it automatically. On a single site nobody does, including administrators, until you grant it:
+
+```php
+// Run once, such as when your plugin is activated. Roles are stored in the database.
+get_role( 'administrator' )?->add_cap( 'bypass_publication_checklist' );
+```
+
 ### Changing when it applies
 
 Use the `wp_publication_checklist_enforce` filter to change when the checklist applies. It covers the block editor too:
 
 ```php
-// Let administrators publish anyway.
-add_filter( 'wp_publication_checklist_enforce', fn ( bool $enforce, WP_Post $post ) => $enforce && ! current_user_can( 'manage_options' ), 10, 2 );
+// Skip the checklist for posts by the wire service account.
+add_filter( 'wp_publication_checklist_enforce', fn ( bool $enforce, WP_Post $post ) => $enforce && 12 !== (int) $post->post_author, 10, 2 );
 ```
+
+### Changing the wording
+
+Use the `wp_publication_checklist_messages` filter to replace the text that authors see. Return only the messages you want to change. The rest keep their default text and translations.
+
+```php
+add_filter( 'wp_publication_checklist_messages', fn ( array $messages ) => [
+	...$messages,
+	'ready'           => __( 'Good to go!', 'my-plugin' ),
+	/* translators: %d: number of required items left */
+	'needs_attention' => __( 'Still to do: %d', 'my-plugin' ),
+] );
+```
+
+| Message | Default |
+| --- | --- |
+| `title` | Publication checklist |
+| `ready` | All set! Nothing is holding this up. |
+| `needs_attention` | `%d` required items need attention. |
+| `needs_attention_one` | Used instead of `needs_attention` when one item is left. If you replace only `needs_attention`, it's used for every count. |
+| `required` | Required |
+| `optional` | Optional |
+| `blocked` | This post cannot be published until these checklist items pass: `%s` |
+| `not_enforced` | You can publish anyway. |
+| `not_published` | “`%1$s`” was not published. These checklist items need to pass first: `%2$s` |
+
+Keep the placeholders, and write a literal percent sign as `%%`. To change the text of a check, set its `label` and `description` when you register it.
 
 ## Contributing
 

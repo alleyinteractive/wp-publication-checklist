@@ -1,3 +1,6 @@
+/**
+ * @jest-environment jsdom
+ */
 import gatePublish from './publish-gate';
 
 const mockEditPost = jest.fn();

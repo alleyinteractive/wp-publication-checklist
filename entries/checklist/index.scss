@@ -63,20 +63,29 @@
 }
 
 // The editor always adds plugin panels last, and has no setting to change that.
-.editor-post-publish-panel__prepublish:has(> .publication-checklist-panel),
-.editor-sidebar__panel :has(> .publication-checklist-panel) {
+.editor-post-publish-panel__prepublish:has(> .publication-checklist-panel) {
   display: flex;
   flex-direction: column;
 
   > .publication-checklist-panel {
     order: -1;
   }
-}
 
-.editor-post-publish-panel__prepublish:has(> .publication-checklist-panel) {
   > div:first-child,
   > p {
     order: -2;
+  }
+}
+
+.components-button:not(.is-pressed) > .publication-checklist-status {
+  &.is-passing {
+    color: #008a20;
+    fill: currentcolor;
+  }
+
+  &.is-failing {
+    color: #cc1818;
+    fill: currentcolor;
   }
 }
 

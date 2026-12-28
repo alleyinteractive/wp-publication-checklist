@@ -323,16 +323,7 @@ use function Alley\WP\Publication_Checklist\unregister_checklist_item;
 add_action( 'wp_publication_checklist_init', fn () => unregister_checklist_item( 'my-plugin/excerpt' ), 20 );
 ```
 
-To let some people publish anyway, use the `wp_publication_checklist_enforce` filter. The checklist still shows, but doesn't block:
-
-```php
-add_filter(
-	'wp_publication_checklist_enforce',
-	fn ( bool $enforce, WP_Post $post ) => $enforce && ! current_user_can( 'manage_options' ),
-	10,
-	2
-);
-```
+To let some people publish anyway, give them the [`bypass_publication_checklist` capability](../README.md#letting-people-bypass-it). The checklist still shows, but doesn't block. To change the text that authors see, see [Changing the wording](../README.md#changing-the-wording).
 
 ## Testing a check
 
@@ -358,4 +349,4 @@ To test that publishing is blocked, publish through the REST API and expect a `4
 | A PHP check always fails in the block editor | The meta isn't registered with `show_in_rest`, or the callback returns something other than `true`. |
 | A check only updates after saving | It reads the database instead of the snapshot. In the classic editor, values in custom meta boxes are always checked on save. |
 | `wpPublicationChecklist` is undefined | Your script is missing the `wp-publication-checklist` dependency. |
-| A failing post was still published | The check is only in React, or the post was published by WP-CLI, cron, or an import. See [What is enforced](../README.md#what-is-enforced). |
+| A failing post was still published | The check is only in React, the user can bypass the checklist, or the post was published by WP-CLI, cron, or an import. See [What is enforced](../README.md#what-is-enforced). |

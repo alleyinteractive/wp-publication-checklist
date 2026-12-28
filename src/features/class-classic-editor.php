@@ -12,6 +12,7 @@ namespace Alley\WP\Publication_Checklist\Features;
 use Alley\WP\Types\Feature;
 use Alley\WP\Publication_Checklist\Checklist_Registry;
 use Alley\WP\Publication_Checklist\Checklist_Result;
+use Alley\WP\Publication_Checklist\Messages;
 use Alley\WP\Publication_Checklist\Post_Snapshot;
 use WP_Post;
 
@@ -45,7 +46,7 @@ final readonly class Classic_Editor implements Feature {
 
 		add_meta_box(
 			'wp-publication-checklist',
-			__( 'Publication checklist', 'wp-publication-checklist' ),
+			Messages::get( 'title', __( 'Publication checklist', 'wp-publication-checklist' ) ),
 			$this->render( ... ),
 			$post_type,
 			'side',

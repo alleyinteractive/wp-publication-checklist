@@ -9,6 +9,8 @@
 
 declare(strict_types=1);
 
+use Alley\WP\Publication_Checklist\Messages;
+
 /**
  * Register the checklist assets.
  */
@@ -37,3 +39,19 @@ function wp_publication_checklist_register_checklist_scripts(): void {
 	);
 }
 add_action( 'init', 'wp_publication_checklist_register_checklist_scripts' );
+
+/**
+ * Pass the replaced messages to the script.
+ */
+function wp_publication_checklist_add_messages(): void {
+	$messages = Messages::all();
+
+	if ( [] !== $messages ) {
+		wp_add_inline_script(
+			'wp-publication-checklist',
+			'window.wpPublicationChecklistMessages = ' . wp_json_encode( $messages, JSON_HEX_TAG ) . ';',
+			'before'
+		);
+	}
+}
+add_action( 'admin_enqueue_scripts', 'wp_publication_checklist_add_messages' );

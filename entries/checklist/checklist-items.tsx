@@ -1,9 +1,10 @@
 import { VisuallyHidden } from '@wordpress/components';
 import { useSelect } from '@wordpress/data';
-import { __, _n, sprintf } from '@wordpress/i18n';
+import { __ } from '@wordpress/i18n';
 import { caution, check, Icon } from '@wordpress/icons';
 
-import { getBlockingItems } from './checklist';
+import { getBlockingItems, getSummary } from './checklist';
+import getMessage from './messages';
 import { store } from './store';
 import type { ChecklistItem } from './types';
 
@@ -47,7 +48,10 @@ function ItemList({ heading, items }: { heading: string; items: ChecklistItem[] 
  * The current checklist, with the progress through the required items.
  */
 export default function Checklist() {
-  const items = useSelect((select) => select(store).getItems(), []);
+  const { isEnforced, items } = useSelect((select) => ({
+    isEnforced: select(store).isEnforced(),
+    items: select(store).getItems(),
+  }), []);
   const required = items.filter((item) => item.required);
   const optional = items.filter((item) => !item.required);
   const remaining = getBlockingItems(items).length;
@@ -56,24 +60,16 @@ export default function Checklist() {
   return (
     <div className={`publication-checklist ${remaining === 0 ? 'is-complete' : ''}`}>
       <p role="status" className="publication-checklist__summary">
-        {remaining > 0
-          ? sprintf(
-            /* translators: %d: number of checklist items */
-            _n(
-              '%d required item needs attention.',
-              '%d required items need attention.',
-              remaining,
-              'wp-publication-checklist',
-            ),
-            remaining,
-          )
-          : __('All set! Nothing is holding this up.', 'wp-publication-checklist')}
+        {getSummary(remaining)}
+        {remaining > 0 && !isEnforced
+          ? ` ${getMessage('not_enforced') ?? __('You can publish anyway.', 'wp-publication-checklist')}`
+          : null}
       </p>
       <div className="publication-checklist__progress" aria-hidden="true">
         <div style={{ transform: `scaleX(${progress})` }} />
       </div>
-      <ItemList heading={__('Required', 'wp-publication-checklist')} items={required} />
-      <ItemList heading={__('Optional', 'wp-publication-checklist')} items={optional} />
+      <ItemList heading={getMessage('required') ?? __('Required', 'wp-publication-checklist')} items={required} />
+      <ItemList heading={getMessage('optional') ?? __('Optional', 'wp-publication-checklist')} items={optional} />
     </div>
   );
 }

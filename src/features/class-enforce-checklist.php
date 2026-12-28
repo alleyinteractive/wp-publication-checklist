@@ -12,6 +12,7 @@ namespace Alley\WP\Publication_Checklist\Features;
 use Alley\WP\Types\Feature;
 use Alley\WP\Publication_Checklist\Checklist_Registry;
 use Alley\WP\Publication_Checklist\Checklist_Result;
+use Alley\WP\Publication_Checklist\Messages;
 use Alley\WP\Publication_Checklist\Post_Snapshot;
 use stdClass;
 use WP_Error;
@@ -307,12 +308,14 @@ final class Enforce_Checklist implements Feature {
 	public static function is_enforced( WP_Post $post ): bool {
 		$enforce = ! wp_doing_cron()
 			&& ( ! defined( 'WP_CLI' ) || ! WP_CLI )
-			&& ( ! defined( 'WP_IMPORTING' ) || ! WP_IMPORTING );
+			&& ( ! defined( 'WP_IMPORTING' ) || ! WP_IMPORTING )
+			&& ! current_user_can( 'bypass_publication_checklist', $post->ID );
 
 		/**
 		 * Filters whether the checklist is enforced for a save that would publish a post.
 		 *
-		 * @param bool    $enforce Whether to enforce. Defaults to false for WP-CLI, cron, and imports.
+		 * @param bool    $enforce Whether to enforce. Defaults to false for WP-CLI, cron, imports, and
+		 *                         users with the `bypass_publication_checklist` capability.
 		 * @param WP_Post $post    Post as it would be saved.
 		 */
 		return (bool) apply_filters( 'wp_publication_checklist_enforce', $enforce, $post );
@@ -332,7 +335,7 @@ final class Enforce_Checklist implements Feature {
 		$notices   = $this->get_notices();
 		$notices[] = sprintf(
 			/* translators: 1: post title, 2: list of checklist items */
-			__( '“%1$s” was not published. These checklist items need to pass first: %2$s', 'wp-publication-checklist' ),
+			Messages::get( 'not_published', __( '“%1$s” was not published. These checklist items need to pass first: %2$s', 'wp-publication-checklist' ) ),
 			'' !== $post->post_title ? $post->post_title : __( '(no title)', 'wp-publication-checklist' ),
 			self::list_labels( $blocking ),
 		);
@@ -397,7 +400,7 @@ final class Enforce_Checklist implements Feature {
 	private static function get_message( array $blocking ): string {
 		return sprintf(
 			/* translators: %s: list of checklist items */
-			__( 'This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist' ),
+			Messages::get( 'blocked', __( 'This post cannot be published until these checklist items pass: %s', 'wp-publication-checklist' ) ),
 			self::list_labels( $blocking ),
 		);
 	}
