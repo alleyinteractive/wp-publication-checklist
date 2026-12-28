@@ -1,27 +1,27 @@
 <?php
 /**
- * Checklist_Result class file
+ * ChecklistResult class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist;
+namespace Alley\WP\PublicationChecklist;
 
 /**
  * The outcome of a checklist item for a post.
  */
-final readonly class Checklist_Result {
+final readonly class ChecklistResult {
 	/**
 	 * Constructor.
 	 *
-	 * @param Checklist_Item $item    The item that was checked.
-	 * @param bool           $passed  Whether the item passed.
-	 * @param string         $message Reason for a failure.
+	 * @param ChecklistItem $item    The item that was checked.
+	 * @param bool          $passed  Whether the item passed.
+	 * @param string        $message Reason for a failure.
 	 */
 	public function __construct(
-		public Checklist_Item $item,
+		public ChecklistItem $item,
 		public bool $passed,
 		public string $message = '',
 	) {}

@@ -1,13 +1,13 @@
 <?php
 /**
- * Post_Snapshot class file
+ * PostSnapshot class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist;
+namespace Alley\WP\PublicationChecklist;
 
 use WP_Post;
 use WP_REST_Request;
@@ -19,7 +19,7 @@ use WP_Term;
  * Checks run before the save, so meta, terms, and the featured image read
  * straight from the database would be out of date.
  */
-final readonly class Post_Snapshot {
+final readonly class PostSnapshot {
 	/**
 	 * Constructor.
 	 *

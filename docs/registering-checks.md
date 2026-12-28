@@ -19,15 +19,15 @@ Save this as `wp-content/mu-plugins/my-checks.php`, then open a post:
 
 ```php
 <?php
-use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\PublicationChecklist\PostSnapshot;
 
-use function Alley\WP\Publication_Checklist\register_checklist_item;
+use function Alley\WP\PublicationChecklist\register_checklist_item;
 
 add_action( 'wp_publication_checklist_init', function (): void {
 	register_checklist_item(
 		id: 'my-plugin/excerpt',
 		label: __( 'Has an excerpt', 'my-plugin' ),
-		callback: fn ( Post_Snapshot $snapshot ) => '' !== $snapshot->post->post_excerpt,
+		callback: fn ( PostSnapshot $snapshot ) => '' !== $snapshot->post->post_excerpt,
 	);
 } );
 ```
@@ -52,7 +52,7 @@ Always register on `wp_publication_checklist_init`. It only fires while the plug
 | --- | --- | --- |
 | `id` | | Unique ID. Prefix it with your plugin's name. |
 | `label` | | What a passing post has, such as "Has a featured image". |
-| `callback` | | Receives a `Post_Snapshot`. Returns `true` to pass, and `false` or a `WP_Error` to fail. |
+| `callback` | | Receives a `PostSnapshot`. Returns `true` to pass, and `false` or a `WP_Error` to fail. |
 | `description` | `''` | Help text, shown while the item is not passing. |
 | `required` | `true` | Whether a failure prevents publication. Optional items only warn. |
 | `post_types` | `[ 'post' ]` | Post types the item applies to. |
@@ -81,7 +81,7 @@ Checks run often while the author types. Keep them fast, and don't make remote r
 Return a `WP_Error` to say what is wrong. Its message replaces the description until the item passes:
 
 ```php
-callback: function ( Post_Snapshot $snapshot ) {
+callback: function ( PostSnapshot $snapshot ) {
 	$length = mb_strlen( $snapshot->post->post_title );
 
 	return $length <= 70 ? true : new WP_Error(
@@ -107,7 +107,7 @@ Put these inside your `wp_publication_checklist_init` callback, with the `use` l
 register_checklist_item(
 	id: 'my-plugin/featured-image',
 	label: __( 'Has a featured image with alt text', 'my-plugin' ),
-	callback: function ( Post_Snapshot $snapshot ) {
+	callback: function ( PostSnapshot $snapshot ) {
 		$image = $snapshot->featured_media();
 
 		if ( 0 === $image ) {
@@ -127,7 +127,7 @@ register_checklist_item(
 register_checklist_item(
 	id: 'my-plugin/category',
 	label: __( 'Has a category', 'my-plugin' ),
-	callback: fn ( Post_Snapshot $snapshot ) => [] !== array_diff(
+	callback: fn ( PostSnapshot $snapshot ) => [] !== array_diff(
 		$snapshot->terms( 'category' ),
 		[ (int) get_option( 'default_category' ) ],
 	),
@@ -141,7 +141,7 @@ register_checklist_item(
 register_checklist_item(
 	id: 'my-plugin/word-count',
 	label: __( 'Is at least 150 words', 'my-plugin' ),
-	callback: function ( Post_Snapshot $snapshot ) {
+	callback: function ( PostSnapshot $snapshot ) {
 		$words = str_word_count( wp_strip_all_tags( $snapshot->post->post_content ) );
 
 		return $words >= 150 ? true : new WP_Error(
@@ -159,7 +159,7 @@ register_checklist_item(
 register_checklist_item(
 	id: 'my-plugin/image-alt',
 	label: __( 'Images have alt text', 'my-plugin' ),
-	callback: function ( Post_Snapshot $snapshot ) {
+	callback: function ( PostSnapshot $snapshot ) {
 		$tags    = new WP_HTML_Tag_Processor( $snapshot->post->post_content );
 		$missing = 0;
 
@@ -188,7 +188,7 @@ register_post_meta( 'post', 'source', [
 register_checklist_item(
 	id: 'my-plugin/source',
 	label: __( 'Credits a source', 'my-plugin' ),
-	callback: fn ( Post_Snapshot $snapshot ) => '' !== $snapshot->meta( 'source' ),
+	callback: fn ( PostSnapshot $snapshot ) => '' !== $snapshot->meta( 'source' ),
 	description: __( 'Say where the story came from.', 'my-plugin' ),
 );
 ```
@@ -318,7 +318,7 @@ domReady(() => {
 Registering an ID again replaces the earlier check. To remove one that another plugin added, run after it:
 
 ```php
-use function Alley\WP\Publication_Checklist\unregister_checklist_item;
+use function Alley\WP\PublicationChecklist\unregister_checklist_item;
 
 add_action( 'wp_publication_checklist_init', fn () => unregister_checklist_item( 'my-plugin/excerpt' ), 20 );
 ```
@@ -330,7 +330,7 @@ To let some people publish anyway, give them the [`bypass_publication_checklist`
 Build a snapshot from the values you want to test and pass it to your callback. Nothing has to be saved:
 
 ```php
-$snapshot = new Post_Snapshot(
+$snapshot = new PostSnapshot(
 	post: new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'post', 'post_title' => 'Hello' ] ),
 	meta: [ 'source' => 'AP' ],
 	terms: [ 'category' => [ 5 ] ],

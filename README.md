@@ -60,15 +60,15 @@ Or download it from the [releases page](https://github.com/alleyinteractive/wp-p
 The plugin comes without any checks, because every team's list is different. Add this to a plugin or your theme's `functions.php`:
 
 ```php
-use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\PublicationChecklist\PostSnapshot;
 
-use function Alley\WP\Publication_Checklist\register_checklist_item;
+use function Alley\WP\PublicationChecklist\register_checklist_item;
 
 add_action( 'wp_publication_checklist_init', function (): void {
 	register_checklist_item(
 		id: 'my-plugin/excerpt',
 		label: __( 'Has a summary', 'my-plugin' ),
-		callback: fn ( Post_Snapshot $snapshot ) => '' !== $snapshot->post->post_excerpt,
+		callback: fn ( PostSnapshot $snapshot ) => '' !== $snapshot->post->post_excerpt,
 		description: __( 'Write one sentence for the homepage.', 'my-plugin' ),
 	);
 } );
@@ -94,7 +94,7 @@ Checks are required and apply to posts, unless you say otherwise:
 register_checklist_item(
 	id: 'my-plugin/featured-image',
 	label: __( 'Has a featured image', 'my-plugin' ),
-	callback: fn ( Post_Snapshot $snapshot ) => 0 !== $snapshot->featured_media(),
+	callback: fn ( PostSnapshot $snapshot ) => 0 !== $snapshot->featured_media(),
 	required: false,
 	post_types: [ 'post', 'page' ],
 );

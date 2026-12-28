@@ -2,7 +2,7 @@
 /**
  * Classic editor script registration and enqueue.
  *
- * Webpack copies this file to the build directory, where Load_Entries loads it.
+ * Webpack copies this file to the build directory, where LoadEntries loads it.
  *
  * @package wp-publication-checklist
  */

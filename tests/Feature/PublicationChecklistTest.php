@@ -7,15 +7,15 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Tests\Feature;
+namespace Alley\WP\PublicationChecklist\Tests\Feature;
 
-use Alley\WP\Publication_Checklist\Post_Snapshot;
-use Alley\WP\Publication_Checklist\Tests\TestCase;
+use Alley\WP\PublicationChecklist\PostSnapshot;
+use Alley\WP\PublicationChecklist\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use WP_Error;
 
-use function Alley\WP\Publication_Checklist\register_checklist_item;
-use function Alley\WP\Publication_Checklist\unregister_checklist_item;
+use function Alley\WP\PublicationChecklist\register_checklist_item;
+use function Alley\WP\PublicationChecklist\unregister_checklist_item;
 
 /**
  * Tests that failing required items prevent publication.
@@ -40,12 +40,12 @@ class PublicationChecklistTest extends TestCase {
 		register_checklist_item(
 			id: 'test/source',
 			label: 'Has a source',
-			callback: fn ( Post_Snapshot $snapshot ): true|\WP_Error => '' !== $snapshot->meta( 'source' ) ? true : new WP_Error( 'missing', 'Add a source.' ),
+			callback: fn ( PostSnapshot $snapshot ): true|\WP_Error => '' !== $snapshot->meta( 'source' ) ? true : new WP_Error( 'missing', 'Add a source.' ),
 		);
 		register_checklist_item(
 			id: 'test/excerpt',
 			label: 'Has an excerpt',
-			callback: fn ( Post_Snapshot $snapshot ): bool => '' !== $snapshot->post->post_excerpt,
+			callback: fn ( PostSnapshot $snapshot ): bool => '' !== $snapshot->post->post_excerpt,
 			required: false,
 		);
 
@@ -245,7 +245,7 @@ class PublicationChecklistTest extends TestCase {
 	 */
 	public function test_snapshot_reads_unsaved_terms_and_media(): void {
 		$tag      = self::factory()->tag->create( [ 'name' => 'News' ] );
-		$snapshot = Post_Snapshot::from_postarr(
+		$snapshot = PostSnapshot::from_postarr(
 			null,
 			[ 'post_type' => 'post' ],
 			[
@@ -268,7 +268,7 @@ class PublicationChecklistTest extends TestCase {
 		wp_set_post_terms( $post->ID, [ 'news' ] );
 		$GLOBALS['post'] = $post; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 
-		$snapshot = Post_Snapshot::from_postarr( null, [ 'post_type' => 'post' ], [] );
+		$snapshot = PostSnapshot::from_postarr( null, [ 'post_type' => 'post' ], [] );
 
 		$this->assertSame( '', $snapshot->meta( 'source' ) );
 		$this->assertSame( [], $snapshot->terms( 'post_tag' ) );
@@ -309,7 +309,7 @@ class PublicationChecklistTest extends TestCase {
 		register_checklist_item(
 			id: 'test/tag',
 			label: 'Has a tag',
-			callback: fn ( Post_Snapshot $snapshot ): bool => [ 'Unsaved' ] === $snapshot->terms( 'post_tag' ),
+			callback: fn ( PostSnapshot $snapshot ): bool => [ 'Unsaved' ] === $snapshot->terms( 'post_tag' ),
 		);
 
 		$this->post_json(

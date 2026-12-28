@@ -1,31 +1,31 @@
 <?php
 /**
- * Classic_Editor class file
+ * ClassicEditor class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
-use Alley\WP\Publication_Checklist\Checklist_Registry;
-use Alley\WP\Publication_Checklist\Checklist_Result;
-use Alley\WP\Publication_Checklist\Messages;
-use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\PublicationChecklist\Feature;
+use Alley\WP\PublicationChecklist\ChecklistRegistry;
+use Alley\WP\PublicationChecklist\ChecklistResult;
+use Alley\WP\PublicationChecklist\Messages;
+use Alley\WP\PublicationChecklist\PostSnapshot;
 use WP_Post;
 
 /**
  * Adds the checklist to the classic editor as a meta box.
  */
-final readonly class Classic_Editor implements Feature {
+final readonly class ClassicEditor implements Feature {
 	/**
 	 * Constructor.
 	 *
-	 * @param Checklist_Registry $registry Registered items.
+	 * @param ChecklistRegistry $registry Registered items.
 	 */
-	public function __construct( private Checklist_Registry $registry ) {}
+	public function __construct( private ChecklistRegistry $registry ) {}
 
 	/**
 	 * Boot the feature.
@@ -64,15 +64,15 @@ final readonly class Classic_Editor implements Feature {
 	 * @param WP_Post $post Post being edited.
 	 */
 	private function render( WP_Post $post ): void {
-		$snapshot = Post_Snapshot::from_postarr( $post, [], [] );
+		$snapshot = PostSnapshot::from_postarr( $post, [], [] );
 		$settings = [
 			'canPublish' => current_user_can( 'publish_post', $post->ID ),
 			'postId'     => $post->ID,
 			'postType'   => $post->post_type,
 			'status'     => $post->post_status,
 			'checklist'  => [
-				'enforced' => Enforce_Checklist::is_enforced( $post ),
-				'items'    => array_map( fn ( Checklist_Result $result ): array => $result->to_array(), $this->registry->evaluate( $snapshot ) ),
+				'enforced' => EnforceChecklist::is_enforced( $post ),
+				'items'    => array_map( fn ( ChecklistResult $result ): array => $result->to_array(), $this->registry->evaluate( $snapshot ) ),
 			],
 		];
 

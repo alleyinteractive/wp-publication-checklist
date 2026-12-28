@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist;
+namespace Alley\WP\PublicationChecklist;
 
 /**
  * Replacements for the text that authors see.

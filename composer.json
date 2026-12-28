@@ -15,9 +15,7 @@
     }
   ],
   "require": {
-    "php": "^8.4",
-    "alleyinteractive/composer-wordpress-autoloader": "^1.0",
-    "alleyinteractive/wp-type-extensions": "^5.1"
+    "php": "^8.4"
   },
   "require-dev": {
     "alleyinteractive/alley-coding-standards": "^2.6",
@@ -33,16 +31,14 @@
     },
     "sort-packages": true
   },
-  "autoload-dev": {
+  "autoload": {
     "psr-4": {
-      "Alley\\WP\\Publication_Checklist\\Tests\\": "tests"
+      "Alley\\WP\\PublicationChecklist\\": "src"
     }
   },
-  "extra": {
-    "wordpress-autoloader": {
-      "autoload": {
-        "Alley\\WP\\Publication_Checklist\\": "src"
-      }
+  "autoload-dev": {
+    "psr-4": {
+      "Alley\\WP\\PublicationChecklist\\Tests\\": "tests"
     }
   },
   "minimum-stability": "dev",

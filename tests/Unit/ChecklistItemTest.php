@@ -7,11 +7,11 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Tests\Unit;
+namespace Alley\WP\PublicationChecklist\Tests\Unit;
 
-use Alley\WP\Publication_Checklist\Checklist_Item;
-use Alley\WP\Publication_Checklist\Post_Snapshot;
-use Alley\WP\Publication_Checklist\Tests\TestCase;
+use Alley\WP\PublicationChecklist\ChecklistItem;
+use Alley\WP\PublicationChecklist\PostSnapshot;
+use Alley\WP\PublicationChecklist\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use WP_Error;
 use WP_Post;
@@ -43,9 +43,9 @@ class ChecklistItemTest extends TestCase {
 	 */
 	#[DataProvider( 'results' )]
 	public function test_only_true_passes( mixed $value, bool $passed, string $message ): void {
-		$snapshot = new Post_Snapshot( new WP_Post( (object) [ 'ID' => 0 ] ) );
-		$required = new Checklist_Item( 'test/item', 'Item', fn (): mixed => $value );
-		$optional = new Checklist_Item( 'test/item', 'Item', fn (): mixed => $value, required: false );
+		$snapshot = new PostSnapshot( new WP_Post( (object) [ 'ID' => 0 ] ) );
+		$required = new ChecklistItem( 'test/item', 'Item', fn (): mixed => $value );
+		$optional = new ChecklistItem( 'test/item', 'Item', fn (): mixed => $value, required: false );
 
 		$this->assertSame( $passed, $required->evaluate( $snapshot )->passed );
 		$this->assertSame( $message, $required->evaluate( $snapshot )->message );

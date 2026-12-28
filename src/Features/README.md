@@ -1,10 +1,10 @@
 # Features
 
-Features should be PHP classes that implement the [`Alley\WP\Types\Feature`
-interface](https://github.com/alleyinteractive/wp-type-extensions/blob/main/src/types/interface-feature.php).
+Features should be PHP classes that implement the plugin's
+[`Feature` interface](../Feature.php).
 
-Features should be located in the `src/features` directory of the plugin and
-have namespace `Alley\WP\Publication_Checklist\Features`.
+Features should be located in the `src/Features` directory of the plugin and
+have namespace `Alley\WP\PublicationChecklist\Features`.
 
 You can generate new features using the scaffolder: `npm run scaffold feature`.
 
@@ -36,14 +36,17 @@ automatically instantiated. Features are typically instantiated in the plugin's
 ```php
 function main(): void {
     // Add features here.
-    $plugin = new Group(
+    $features = [
         new Features\Hello(
             title: 'Hello, Dolly',
             artist: 'Jerry Herman',
             lyrics: $lyrics,
         ),
-    );
-    $plugin->boot();
+    ];
+
+    foreach ( $features as $feature ) {
+        $feature->boot();
+    }
 }
 ```
 
@@ -57,12 +60,12 @@ lyrics would be passed in when the feature was called, as shown above.
 /**
  * Feature implementation of hello.php
  *
- * @package Publication_Checklist
+ * @package PublicationChecklist
  */
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
+use Alley\WP\PublicationChecklist\Feature;
 
 /**
  * Hello class file

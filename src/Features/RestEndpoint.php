@@ -1,18 +1,18 @@
 <?php
 /**
- * Rest_Endpoint class file
+ * RestEndpoint class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
-use Alley\WP\Publication_Checklist\Checklist_Registry;
-use Alley\WP\Publication_Checklist\Checklist_Result;
-use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\PublicationChecklist\Feature;
+use Alley\WP\PublicationChecklist\ChecklistRegistry;
+use Alley\WP\PublicationChecklist\ChecklistResult;
+use Alley\WP\PublicationChecklist\PostSnapshot;
 use WP_Error;
 use WP_Post;
 use WP_REST_Request;
@@ -22,13 +22,13 @@ use WP_REST_Server;
 /**
  * Lets the editor run the PHP checks against unsaved changes.
  */
-final readonly class Rest_Endpoint implements Feature {
+final readonly class RestEndpoint implements Feature {
 	/**
 	 * Constructor.
 	 *
-	 * @param Checklist_Registry $registry Registered items.
+	 * @param ChecklistRegistry $registry Registered items.
 	 */
-	public function __construct( private Checklist_Registry $registry ) {}
+	public function __construct( private ChecklistRegistry $registry ) {}
 
 	/**
 	 * Boot the feature.
@@ -94,7 +94,7 @@ final readonly class Rest_Endpoint implements Feature {
 
 		// The classic editor sends its form fields, which hold term names and taxonomies that REST does not know about.
 		$snapshot = is_array( $request['tax_input'] )
-			? Post_Snapshot::from_postarr(
+			? PostSnapshot::from_postarr(
 				$post,
 				$fields,
 				[
@@ -102,13 +102,13 @@ final readonly class Rest_Endpoint implements Feature {
 					'_thumbnail_id' => $request['featured_media'],
 				]
 			)
-			: Post_Snapshot::from_request( $post, $fields, $request );
+			: PostSnapshot::from_request( $post, $fields, $request );
 
 		return new WP_REST_Response(
 			[
-				'enforced' => Enforce_Checklist::is_enforced( $snapshot->post ),
+				'enforced' => EnforceChecklist::is_enforced( $snapshot->post ),
 				'items'    => array_map(
-					fn ( Checklist_Result $result ): array => $result->to_array(),
+					fn ( ChecklistResult $result ): array => $result->to_array(),
 					$this->registry->evaluate( $snapshot ),
 				),
 			]

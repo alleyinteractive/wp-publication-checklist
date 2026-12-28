@@ -2,14 +2,14 @@
 /**
  * Shared checklist script registration and enqueue.
  *
- * Webpack copies this file to the build directory, where Load_Entries loads it.
+ * Webpack copies this file to the build directory, where LoadEntries loads it.
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-use Alley\WP\Publication_Checklist\Messages;
+use Alley\WP\PublicationChecklist\Messages;
 
 /**
  * Register the checklist assets.

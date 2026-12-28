@@ -1,19 +1,19 @@
 <?php
 /**
- * Enforce_Checklist class file
+ * EnforceChecklist class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
-use Alley\WP\Publication_Checklist\Checklist_Registry;
-use Alley\WP\Publication_Checklist\Checklist_Result;
-use Alley\WP\Publication_Checklist\Messages;
-use Alley\WP\Publication_Checklist\Post_Snapshot;
+use Alley\WP\PublicationChecklist\Feature;
+use Alley\WP\PublicationChecklist\ChecklistRegistry;
+use Alley\WP\PublicationChecklist\ChecklistResult;
+use Alley\WP\PublicationChecklist\Messages;
+use Alley\WP\PublicationChecklist\PostSnapshot;
 use stdClass;
 use WP_Error;
 use WP_Post;
@@ -25,7 +25,7 @@ use WP_REST_Request;
  * REST requests are rejected. Any other save goes through with the post left
  * unpublished, because `wp_insert_post()` has no way to report a reason.
  */
-final class Enforce_Checklist implements Feature {
+final class EnforceChecklist implements Feature {
 	/**
 	 * Statuses that count as published.
 	 */
@@ -48,9 +48,9 @@ final class Enforce_Checklist implements Feature {
 	/**
 	 * Constructor.
 	 *
-	 * @param Checklist_Registry $registry Registered items.
+	 * @param ChecklistRegistry $registry Registered items.
 	 */
-	public function __construct( private readonly Checklist_Registry $registry ) {}
+	public function __construct( private readonly ChecklistRegistry $registry ) {}
 
 	/**
 	 * Boot the feature.
@@ -91,7 +91,7 @@ final class Enforce_Checklist implements Feature {
 		 */
 		$fields   = get_object_vars( $prepared );
 		$existing = is_numeric( $fields['ID'] ?? null ) ? get_post( (int) $fields['ID'] ) : null;
-		$snapshot = Post_Snapshot::from_request( $existing, $fields, $request );
+		$snapshot = PostSnapshot::from_request( $existing, $fields, $request );
 
 		if ( ! $this->should_check( $existing, $snapshot->post ) ) {
 			return $prepared;
@@ -105,7 +105,7 @@ final class Enforce_Checklist implements Feature {
 				self::get_message( $blocking ),
 				[
 					'status' => 400,
-					'items'  => array_map( fn ( Checklist_Result $result ): array => $result->to_array(), $blocking ),
+					'items'  => array_map( fn ( ChecklistResult $result ): array => $result->to_array(), $blocking ),
 				]
 			);
 		}
@@ -133,7 +133,7 @@ final class Enforce_Checklist implements Feature {
 		 * @var array<string, mixed> $fields
 		 */
 		$fields   = wp_unslash( $data );
-		$snapshot = Post_Snapshot::from_postarr( $existing, [
+		$snapshot = PostSnapshot::from_postarr( $existing, [
 			...$fields,
 			'ID' => $id,
 		], (array) wp_unslash( $postarr ) );
@@ -257,7 +257,7 @@ final class Enforce_Checklist implements Feature {
 		[ 'status' => $status, 'dates' => $dates ] = $this->deferred;
 
 		$this->deferred = null;
-		$snapshot       = Post_Snapshot::from_postarr( get_post( $id ), [ 'post_status' => $status ], [] );
+		$snapshot       = PostSnapshot::from_postarr( get_post( $id ), [ 'post_status' => $status ], [] );
 		$blocking       = $this->registry->get_blocking( $snapshot );
 
 		if ( [] !== $blocking ) {
@@ -324,8 +324,8 @@ final class Enforce_Checklist implements Feature {
 	/**
 	 * Store a notice for the current user's next admin page.
 	 *
-	 * @param WP_Post            $post     Post that was not published.
-	 * @param Checklist_Result[] $blocking Failing required items.
+	 * @param WP_Post           $post     Post that was not published.
+	 * @param ChecklistResult[] $blocking Failing required items.
 	 */
 	private function queue_notice( WP_Post $post, array $blocking ): void {
 		if ( 0 === get_current_user_id() ) {
@@ -395,7 +395,7 @@ final class Enforce_Checklist implements Feature {
 	/**
 	 * Explain why a post cannot be published.
 	 *
-	 * @param Checklist_Result[] $blocking Failing required items.
+	 * @param ChecklistResult[] $blocking Failing required items.
 	 */
 	private static function get_message( array $blocking ): string {
 		return sprintf(
@@ -408,9 +408,9 @@ final class Enforce_Checklist implements Feature {
 	/**
 	 * Join the labels of the given results.
 	 *
-	 * @param Checklist_Result[] $results Results.
+	 * @param ChecklistResult[] $results Results.
 	 */
 	private static function list_labels( array $results ): string {
-		return implode( ', ', array_map( fn ( Checklist_Result $result ): string => $result->item->label, $results ) );
+		return implode( ', ', array_map( fn ( ChecklistResult $result ): string => $result->item->label, $results ) );
 	}
 }

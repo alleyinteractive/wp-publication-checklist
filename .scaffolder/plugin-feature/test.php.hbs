@@ -5,13 +5,13 @@
  * @package wp-publication-checklist
  */
 
-namespace Alley\WP\Publication_Checklist\\{{ wpNamespace inputs.featureName prefix="Tests\Feature" }};
+namespace Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Tests\Feature") "_" "" }};
 
-use Alley\WP\Publication_Checklist\Tests\TestCase;
-use Alley\WP\Publication_Checklist\\{{ wpNamespace inputs.featureName prefix="Features" }}\\{{ wpClassName inputs.featureName }};
+use Alley\WP\PublicationChecklist\Tests\TestCase;
+use Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Features") "_" "" }}\\{{ psr4ClassName inputs.featureName }};
 
 /**
- * {{ replace (psr4ClassName inputs.featureName) "_" " " }} Test for the {{ wpClassName inputs.featureName }} class.
+ * {{ psr4ClassName inputs.featureName }} Test for the {{ psr4ClassName inputs.featureName }} class.
  *
  * @link https://mantle.alley.com/docs/testing
  */

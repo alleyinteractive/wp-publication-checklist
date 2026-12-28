@@ -1,18 +1,18 @@
 <?php
 /**
- * {{ wpClassName inputs.featureName }} class file
+ * {{ psr4ClassName inputs.featureName }} class file
  *
- * @package Publication_Checklist
+ * @package PublicationChecklist
  */
 
-namespace Alley\WP\Publication_Checklist\\{{ wpNamespace inputs.featureName prefix="Features" }};
+namespace Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Features") "_" "" }};
 
-use Alley\WP\Types\Feature;
+use Alley\WP\PublicationChecklist\Feature;
 
 /**
- * {{ replace (wpClassName inputs.featureName) "_" " " }} Feature
+ * {{ psr4ClassName inputs.featureName }} Feature
  */
-final class {{ wpClassName inputs.featureName }} implements Feature {
+final class {{ psr4ClassName inputs.featureName }} implements Feature {
 	/**
 	 * Set up the feature.
 	 */

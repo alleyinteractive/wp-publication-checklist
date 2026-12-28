@@ -7,14 +7,14 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Tests;
+namespace Alley\WP\PublicationChecklist\Tests;
 
 use Mantle\Testing\Concerns\Prevent_Remote_Requests;
-use Mantle\Testkit\Test_Case as TestkitTest_Case;
+use Mantle\Testkit\Test_Case as TestkitTestCase;
 
 /**
  * WP Publication Checklist Base Test Case
  */
-abstract class TestCase extends TestkitTest_Case {
+abstract class TestCase extends TestkitTestCase {
 	use Prevent_Remote_Requests;
 }

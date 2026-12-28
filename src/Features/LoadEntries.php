@@ -1,24 +1,24 @@
 <?php
 /**
- * Load_Entries class file
+ * LoadEntries class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
+use Alley\WP\PublicationChecklist\Feature;
 
-use function Alley\WP\Publication_Checklist\validate_path;
+use function Alley\WP\PublicationChecklist\validate_path;
 
 /**
  * Load the built entries from the build directory.
  *
  * Entries that include a `index.php` file will be loaded.
  */
-class Load_Entries implements Feature {
+class LoadEntries implements Feature {
 	/**
 	 * Constructor.
 	 *

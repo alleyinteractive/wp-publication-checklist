@@ -7,25 +7,25 @@
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist;
-
-use Alley\WP\Features\Group;
+namespace Alley\WP\PublicationChecklist;
 
 /**
  * Instantiate the plugin.
  */
 function main(): void {
-	$registry = Checklist_Registry::instance();
+	$registry = ChecklistRegistry::instance();
 
-	$plugin = new Group(
-		new Features\Register_Block_Manifest(),
-		new Features\Load_Entries( cache: 'local' !== wp_get_environment_type() ),
-		new Features\Classic_Editor( $registry ),
-		new Features\Enforce_Checklist( $registry ),
-		new Features\Rest_Endpoint( $registry ),
-	);
+	$features = [
+		new Features\RegisterBlockManifest(),
+		new Features\LoadEntries( cache: 'local' !== wp_get_environment_type() ),
+		new Features\ClassicEditor( $registry ),
+		new Features\EnforceChecklist( $registry ),
+		new Features\RestEndpoint( $registry ),
+	];
 
-	$plugin->boot();
+	foreach ( $features as $feature ) {
+		$feature->boot();
+	}
 
 	add_action(
 		'init',

@@ -1,20 +1,20 @@
 <?php
 /**
- * Register_Block_Manifest class file
+ * RegisterBlockManifest class file
  *
  * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
 
-namespace Alley\WP\Publication_Checklist\Features;
+namespace Alley\WP\PublicationChecklist\Features;
 
-use Alley\WP\Types\Feature;
+use Alley\WP\PublicationChecklist\Feature;
 
 /**
  * Register WordPress Blocks from the `block-manifest.php` file.
  */
-class Register_Block_Manifest implements Feature {
+class RegisterBlockManifest implements Feature {
 	/**
 	 * Boot the feature.
 	 */
