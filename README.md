@@ -94,9 +94,9 @@ Checks are required and apply to posts, unless you say otherwise:
 register_checklist_item(
 	id: 'my-plugin/featured-image',
 	label: __( 'Has a featured image', 'my-plugin' ),
-	callback: fn ( PostSnapshot $snapshot ) => 0 !== $snapshot->featured_media(),
+	callback: fn ( PostSnapshot $snapshot ) => 0 !== $snapshot->featuredMedia(),
 	required: false,
-	post_types: [ 'post', 'page' ],
+	postTypes: [ 'post', 'page' ],
 );
 ```
 
@@ -189,7 +189,7 @@ Keep the placeholders, and write a literal percent sign as `%%`. To change the t
 ```sh
 composer install && npm install
 composer dev   # wp-env and the asset watcher
-composer test  # phpcs, phpstan, rector, and phpunit
+composer test  # pint, phpcs (security rules only), phpstan, rector, and phpunit
 npm run test   # types, eslint, stylelint, and jest
 ```
 

@@ -55,7 +55,7 @@ Always register on `wp_publication_checklist_init`. It only fires while the plug
 | `callback` | | Receives a `PostSnapshot`. Returns `true` to pass, and `false` or a `WP_Error` to fail. |
 | `description` | `''` | Help text, shown while the item is not passing. |
 | `required` | `true` | Whether a failure prevents publication. Optional items only warn. |
-| `post_types` | `[ 'post' ]` | Post types the item applies to. |
+| `postTypes` | `[ 'post' ]` | Post types the item applies to. |
 
 Only `true` passes. A callback that returns something else, such as `1` or a string, fails.
 
@@ -68,7 +68,7 @@ Checks run **before** the post is saved. `get_post_meta()`, `has_post_thumbnail(
 | Title, content, excerpt, and other post fields | `$snapshot->post->post_title` |
 | Meta | `$snapshot->meta( 'my_key' )` |
 | Terms | `$snapshot->terms( 'category' )` |
-| Featured image ID, or `0` | `$snapshot->featured_media()` |
+| Featured image ID, or `0` | `$snapshot->featuredMedia()` |
 
 `terms()` returns term IDs. A term the author typed that doesn't exist yet is returned as its name.
 
@@ -108,7 +108,7 @@ register_checklist_item(
 	id: 'my-plugin/featured-image',
 	label: __( 'Has a featured image with alt text', 'my-plugin' ),
 	callback: function ( PostSnapshot $snapshot ) {
-		$image = $snapshot->featured_media();
+		$image = $snapshot->featuredMedia();
 
 		if ( 0 === $image ) {
 			return new WP_Error( 'no_image', __( 'Choose a featured image.', 'my-plugin' ) );
@@ -334,7 +334,7 @@ $snapshot = new PostSnapshot(
 	post: new WP_Post( (object) [ 'ID' => 0, 'post_type' => 'post', 'post_title' => 'Hello' ] ),
 	meta: [ 'source' => 'AP' ],
 	terms: [ 'category' => [ 5 ] ],
-	featured_media: 12,
+	featuredMedia: 12,
 );
 ```
 

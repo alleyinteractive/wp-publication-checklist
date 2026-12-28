@@ -19,6 +19,7 @@
   },
   "require-dev": {
     "alleyinteractive/alley-coding-standards": "^2.6",
+    "laravel/pint": "^1.30",
     "mantle-framework/testkit": "^1.24",
     "rector/rector": "^2.0",
     "szepeviktor/phpstan-wordpress": "^2.0"
@@ -48,17 +49,19 @@
       "Composer\\Config::disableProcessTimeout",
       "npx concurrently -c \"#93c5fd,#fdba74\" \"composer serve\" \"npm run start\" --names=server,webpack"
     ],
-    "phpcbf": "phpcbf .",
-    "phpcs": "phpcs .",
+    "phpcs": "phpcs",
     "phpstan": "phpstan --memory-limit=512M",
+    "pint": "pint",
+    "pint-test": "pint --test",
     "lint": [
+      "@pint-test",
       "@phpcs",
       "@phpstan",
       "@rector"
     ],
     "lint:fix": [
       "@rector:fix",
-      "@phpcbf"
+      "@pint"
     ],
     "phpunit": "phpunit",
     "rector:fix": "rector process",

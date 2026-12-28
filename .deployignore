@@ -22,6 +22,7 @@ node_modules/
 output.log
 phpstan.neon
 phpunit.xml
+pint.json
 .phpunit-watcher.yml
 rector.php
 tests

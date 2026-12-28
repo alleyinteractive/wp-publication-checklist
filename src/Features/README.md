@@ -57,10 +57,9 @@ lyrics would be passed in when the feature was called, as shown above.
 
 ```php
 <?php
+
 /**
  * Feature implementation of hello.php
- *
- * @package PublicationChecklist
  */
 
 namespace Alley\WP\PublicationChecklist\Features;
@@ -70,13 +69,14 @@ use Alley\WP\PublicationChecklist\Feature;
 /**
  * Hello class file
  */
-final class Hello implements Feature {
+final class Hello implements Feature
+{
     /**
      * Set up.
      *
-     * @param string $title  The song title.
-     * @param string $artist The song artist.
-     * @param string $lyrics The song lyrics.
+     * @param  string  $title  The song title.
+     * @param  string  $artist  The song artist.
+     * @param  string  $lyrics  The song lyrics.
      */
     public function __construct(
         private readonly string $title,
@@ -87,36 +87,17 @@ final class Hello implements Feature {
     /**
      * Boot the feature.
      */
-    public function boot(): void {
-        add_action( 'admin_notices', [ $this, 'hello_dolly' ] );
-        add_action( 'admin_head', [ $this, 'dolly_css' ] );
-    }
-
-    /**
-     * Echos the chosen line.
-     */
-    public function hello_dolly(): void {
-        $chosen = $this->get_lyric();
-        $lang   = '';
-        if ( 'en_' !== substr( get_user_locale(), 0, 3 ) ) {
-            $lang = ' lang="en"';
-        }
-
-        printf(
-            '<p id="dolly"><span class="screen-reader-text">%s </span><span dir="ltr"%s>%s</span></p>',
-            esc_html(
-                /* translators: 1: song title, 2: song artist */
-				sprintf( __( 'Quote from %1$s song, by %2$s:' ), $this->title, $this->artist ),
-			),
-            esc_attr( $lang ),
-            esc_html( $chosen )
-        );
+    public function boot(): void
+    {
+        add_action('admin_notices', [$this, 'helloDolly']);
+        add_action('admin_head', [$this, 'dollyCss']);
     }
 
     /**
      * Output css to position the paragraph.
      */
-    public function dolly_css(): void {
+    public function dollyCss(): void
+    {
         echo "
         <style type='text/css'>
         #dolly {
@@ -145,16 +126,37 @@ final class Hello implements Feature {
     }
 
     /**
-     * Gets a random lyric from the lyric string.
-     *
-     * @return string
+     * Echos the chosen line.
      */
-    private function get_lyric(): string {
+    public function helloDolly(): void
+    {
+        $chosen = $this->getLyric();
+        $lang = '';
+        if (substr(get_user_locale(), 0, 3) !== 'en_') {
+            $lang = ' lang="en"';
+        }
+
+        printf(
+            '<p id="dolly"><span class="screen-reader-text">%s </span><span dir="ltr"%s>%s</span></p>',
+            esc_html(
+                /* translators: 1: song title, 2: song artist */
+                sprintf(__('Quote from %1$s song, by %2$s:'), $this->title, $this->artist),
+            ),
+            esc_attr($lang),
+            esc_html($chosen)
+        );
+    }
+
+    /**
+     * Gets a random lyric from the lyric string.
+     */
+    private function getLyric(): string
+    {
         // Here we split the lyrics into lines.
-        $lyrics = explode( "\n", $this->lyrics );
+        $lyrics = explode("\n", $this->lyrics);
 
         // And then randomly choose a line.
-        return wptexturize( $lyrics[ wp_rand( 0, count( $lyrics ) - 1 ) ] );
+        return wptexturize($lyrics[wp_rand(0, count($lyrics) - 1)]);
     }
 }
 ```

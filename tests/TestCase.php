@@ -1,8 +1,7 @@
 <?php
+
 /**
  * WP Publication Checklist Tests: Base Test Class
- *
- * @package wp-publication-checklist
  */
 
 declare(strict_types=1);
@@ -15,6 +14,7 @@ use Mantle\Testkit\Test_Case as TestkitTestCase;
 /**
  * WP Publication Checklist Base Test Case
  */
-abstract class TestCase extends TestkitTestCase {
-	use Prevent_Remote_Requests;
+abstract class TestCase extends TestkitTestCase
+{
+    use Prevent_Remote_Requests;
 }

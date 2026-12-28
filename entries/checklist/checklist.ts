@@ -66,7 +66,7 @@ export function getFailureMessage(blocking: ChecklistItem[]): string {
 }
 
 /**
- * Whether a save has to pass the checklist. Mirrors `EnforceChecklist::should_check()`.
+ * Whether a save has to pass the checklist. Mirrors `EnforceChecklist::shouldCheck()`.
  */
 export function shouldCheck(oldStatus: string, newStatus: string): boolean {
   return PUBLISHED_STATUSES.includes(newStatus)
