@@ -90,12 +90,61 @@ class PublicationChecklistTest extends TestCase
     {
         $id = self::factory()->post->create(['post_status' => 'draft']);
         $url = rest_url("wp/v2/posts/{$id}");
+        $check = rest_url("wp-publication-checklist/v1/posts/{$id}/check");
 
         $this->post_json($url, ['status' => 'publish'])->assertStatus(400);
 
         wp_get_current_user()->add_cap('bypass_publication_checklist');
 
+        $this->post_json($check)->assertOk()->assertJsonPath('enforced', false)->assertJsonPath('items.0.passed', false);
         $this->post_json($url, ['status' => 'publish'])->assertOk()->assertJsonPath('status', 'publish');
+    }
+
+    /**
+     * The editor can check unsaved changes.
+     */
+    public function test_check_endpoint(): void
+    {
+        $id = self::factory()->post->create([
+            'post_status' => 'draft',
+            'post_excerpt' => '',
+        ]);
+        $url = rest_url("wp-publication-checklist/v1/posts/{$id}/check");
+
+        $this->post_json($url, ['excerpt' => 'Unsaved'])
+            ->assertOk()
+            ->assertJsonPath('enforced', true)
+            ->assertJsonPath('items.0.passed', false)
+            ->assertJsonPath('items.0.message', 'Add a source.')
+            ->assertJsonPath('items.1.passed', true)
+            ->assertJsonPath('items.1.required', false);
+
+        add_filter('wp_publication_checklist_enforce', '__return_false');
+        $this->post_json($url)->assertOk()->assertJsonPath('enforced', false);
+
+        $this->acting_as('subscriber');
+        $this->post_json($url)->assertForbidden();
+    }
+
+    /**
+     * The classic editor sends form fields with term names.
+     */
+    public function test_check_endpoint_with_classic_form(): void
+    {
+        $id = self::factory()->post->create(['post_status' => 'draft']);
+
+        register_checklist_item(
+            id: 'test/tag',
+            label: 'Has a tag',
+            callback: fn (PostSnapshot $snapshot): bool => ['Unsaved'] === $snapshot->terms('post_tag'),
+        );
+
+        $this->post_json(
+            rest_url("wp-publication-checklist/v1/posts/{$id}/check"),
+            ['tax_input' => ['post_tag' => 'Unsaved']],
+        )->assertOk()->assertJsonPath('items.2.passed', true);
+
+        unregister_checklist_item('test/tag');
     }
 
     /**
