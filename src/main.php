@@ -19,6 +19,7 @@ function main(): void
         new Features\RegisterBlockManifest,
         new Features\LoadEntries(cache: wp_get_environment_type() !== 'local'),
         new Features\EnforceChecklist($registry),
+        new Features\RestEndpoint($registry),
     ];
 
     foreach ($features as $feature) {
