@@ -16,6 +16,7 @@ add_filter('wp_publication_checklist_messages', fn (array $messages): array => [
     'needs_attention' => 'Still to do: %d',
     'required' => 'Must have',
     'optional' => 'Nice to have',
+    'not_enforced' => 'Go ahead if you must.',
     'blocked' => 'Hold on. Missing: %s',
     'not_published' => '%1$s is on hold. Missing: %2$s',
 ]);

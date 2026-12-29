@@ -209,4 +209,59 @@ test.describe('Block editor', () => {
       expect((await getPost(requestUtils, id as number)).status).toBe('publish');
     });
   });
+
+  test.describe('Items in both PHP and React', () => {
+    usePlugins('test-react-item', 'test-shared-item');
+
+    test('have to pass both', async ({ admin, editor, page }) => {
+      const headline = editor.canvas.getByRole('textbox', { name: 'Add title' });
+      const items = page.getByRole('listitem').filter({ hasText: /headline/i });
+
+      await admin.createNewPost({ title: 'TK', excerpt: 'A summary.' });
+      await topBar(page).getByRole('button', { name: 'Publication checklist: 1 to fix' }).click();
+      await expect(getItem(page, 'Not passed', 'Has a good headline')).toContainText('Replace TK in the headline.');
+      await expect(items).toHaveCount(1);
+
+      await headline.fill('A headline that is too long');
+      await expect(getItem(page, 'Not passed', 'Has a good headline')).toContainText('Cut 7 characters');
+
+      await headline.fill('Short headline');
+      await expect(getItem(page, 'Passed', 'Has a good headline')).toBeVisible();
+    });
+  });
+
+  test.describe('Post meta', () => {
+    usePlugins('test-meta-box');
+
+    test('is checked before it is saved', async ({
+      admin, editor, page, requestUtils,
+    }) => {
+      await admin.createNewPost({ title: 'Story', excerpt: 'A summary.' });
+      await topBar(page).getByRole('button', { name: 'Publication checklist: 1 to fix' }).click();
+      await expect(getItem(page, 'Not passed', 'Has a source')).toBeVisible();
+
+      await page.evaluate(() => window.wp.data.dispatch('core/editor').editPost({ meta: { test_source: 'Reporter' } }));
+      await expect(getItem(page, 'Passed', 'Has a source')).toBeVisible();
+
+      const id = await editor.publishPost();
+      expect((await getPost(requestUtils, id as number)).status).toBe('publish');
+    });
+  });
+
+  test.describe('Changed items', () => {
+    usePlugins('test-changed-items');
+
+    test('can be removed, and added to other post types', async ({ admin, page }) => {
+      await admin.createNewPost({ title: 'Story' });
+      await topBar(page).getByRole('button', { name: 'Publication checklist: 1 to fix' }).click();
+      await expect(getItem(page, 'Not passed', 'Has a summary')).toBeVisible();
+      await expect(getItem(page, 'Not passed', 'Has a tag')).toHaveCount(0);
+
+      await admin.createNewPost({ postType: 'page', title: 'About' });
+      await topBar(page).getByRole('button', { name: 'Publish', exact: true }).click();
+      await expect(getItem(page, 'Not passed', 'Has content')).toBeVisible();
+      await expect(getItem(page, 'Not passed', 'Has a summary')).toHaveCount(0);
+      await expect(publishPanel(page).getByRole('button', { name: 'Publish', exact: true })).toBeDisabled();
+    });
+  });
 });

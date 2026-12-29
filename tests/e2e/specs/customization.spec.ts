@@ -1,6 +1,8 @@
 import { expect, test } from '@wordpress/e2e-test-utils-playwright';
 
-import { createPost, getPost, usePlugins } from '../utils';
+import {
+  createPost, enterClassicTitle, getPost, usePlugins,
+} from '../utils';
 
 test.describe('Customization', () => {
   test.afterEach(async ({ requestUtils }) => {
@@ -66,6 +68,16 @@ test.describe('Customization', () => {
       await expect(form.locator('.notice-error')).toHaveText('Hold on. Missing: Has a summary');
     });
 
+    test.describe('with the bypass capability', () => {
+      usePlugins('test-bypass');
+
+      test('are replaced in the bypass note', async ({ admin, page }) => {
+        await admin.createNewPost({ title: 'Story' });
+        await page.getByRole('button', { name: 'Before you publish: 1 to fix' }).click();
+        await expect(page.getByText('Still to do: 1 Go ahead if you must.')).toBeVisible();
+      });
+    });
+
     test.describe('in the classic editor', () => {
       usePlugins('test-classic-editor');
 
@@ -73,7 +85,7 @@ test.describe('Customization', () => {
         await admin.visitAdminPage('post-new.php');
         await expect(page.getByRole('heading', { name: 'Before you publish' })).toBeVisible();
 
-        await page.getByRole('textbox', { name: 'Add title' }).fill('Story');
+        await enterClassicTitle(page, 'Story');
         await page.locator('#publish').click();
         await expect(page.locator('.notice-error:not(.hidden)')).toHaveText('Story is on hold. Missing: Has a summary');
       });

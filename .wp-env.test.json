@@ -5,6 +5,9 @@
   "port": 8889,
   "testsEnvironment": false,
   "plugins": [ "." ],
+  "config": {
+    "DISABLE_WP_CRON": true
+  },
   "mappings": {
     "wp-content/plugins/wp-publication-checklist-e2e": "./tests/e2e/plugins"
   }

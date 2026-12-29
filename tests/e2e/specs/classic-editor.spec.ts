@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 import { expect, test } from '@wordpress/e2e-test-utils-playwright';
 
 import {
-  createPost, getItem, getPost, getPostId, usePlugins,
+  createPost, enterClassicTitle, getItem, getPost, getPostId, usePlugins,
 } from '../utils';
 
 const metaBox = (page: Page) => page.locator('#wp-publication-checklist');
@@ -35,8 +35,24 @@ test.describe('Classic editor', () => {
     await expect(getItem(page, 'Passed', 'Has a tag')).toBeVisible();
   });
 
+  test('updates when the featured image changes', async ({ page, requestUtils }) => {
+    await requestUtils.uploadMedia('docs/images/all-set.png');
+
+    await page.locator('#set-post-thumbnail').click();
+    const dialog = page.getByRole('dialog', { name: 'Featured image' });
+    await dialog.getByRole('tab', { name: 'Media Library' }).click();
+    await dialog.getByRole('checkbox', { name: 'all-set' }).click();
+    await dialog.getByRole('button', { name: 'Set featured image' }).click();
+    await expect(getItem(page, 'Passed', 'Has a featured image')).toBeVisible();
+
+    await page.locator('#remove-post-thumbnail').click();
+    await expect(getItem(page, 'Not passed', 'Has a featured image')).toBeVisible();
+
+    await requestUtils.deleteAllMedia();
+  });
+
   test('saves a failing post without publishing it', async ({ page, requestUtils }) => {
-    await title(page).fill('Story');
+    await enterClassicTitle(page, 'Story');
     await publishButton(page).click();
 
     await expect(page.locator('.notice-error:not(.hidden)')).toHaveText('“Story” was not published. These checklist items need to pass first: Has a summary');
@@ -65,7 +81,7 @@ test.describe('Classic editor', () => {
   });
 
   test('keeps the chosen date when it schedules a post', async ({ page, requestUtils }) => {
-    await title(page).fill('Story');
+    await enterClassicTitle(page, 'Story');
     await excerpt(page).fill('A summary.');
     await page.getByRole('button', { name: 'Edit date and time' }).click();
     await page.locator('#aa').fill('2099');
@@ -83,7 +99,7 @@ test.describe('Classic editor', () => {
     usePlugins('test-meta-box');
 
     test('are saved before the post is checked', async ({ page, requestUtils }) => {
-      await title(page).fill('Story');
+      await enterClassicTitle(page, 'Story');
       await excerpt(page).fill('A summary.');
       await publishButton(page).click();
       await expect(page.locator('.notice-error:not(.hidden)')).toContainText('need to pass first: Has a source');
@@ -100,7 +116,7 @@ test.describe('Classic editor', () => {
     usePlugins('test-react-item');
 
     test('stop the form from being submitted', async ({ page, requestUtils }) => {
-      await title(page).fill('A headline that is too long');
+      await enterClassicTitle(page, 'A headline that is too long');
       await excerpt(page).fill('A summary.');
       await publishButton(page).click();
 

@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { test } from '@wordpress/e2e-test-utils-playwright';
+import { expect, test } from '@wordpress/e2e-test-utils-playwright';
 import type { RequestUtils } from '@wordpress/e2e-test-utils-playwright';
 
 export interface SavedPost {
@@ -55,4 +55,17 @@ export async function getPostId(page: Page): Promise<number> {
  */
 export function getItem(page: Page, state: 'Passed' | 'Not passed', label: string) {
   return page.getByRole('listitem').filter({ hasText: `${state}: ${label}` });
+}
+
+/**
+ * Enter the title of a new post in the classic editor.
+ *
+ * Leaving the title starts an autosave, and WordPress ignores the Publish button until it ends.
+ */
+export async function enterClassicTitle(page: Page, title: string) {
+  const input = page.getByRole('textbox', { name: 'Add title' });
+
+  await input.fill(title);
+  await input.blur();
+  await expect(page.locator('.autosave-message')).toContainText('Draft saved');
 }
