@@ -18,6 +18,7 @@ function main(): void
     $features = [
         new Features\RegisterBlockManifest,
         new Features\LoadEntries(cache: wp_get_environment_type() !== 'local'),
+        new Features\ClassicEditor($registry),
         new Features\EnforceChecklist($registry),
         new Features\RestEndpoint($registry),
     ];
