@@ -13,9 +13,12 @@ namespace Alley\WP\PublicationChecklist;
  */
 function main(): void
 {
+    $registry = ChecklistRegistry::instance();
+
     $features = [
         new Features\RegisterBlockManifest,
         new Features\LoadEntries(cache: wp_get_environment_type() !== 'local'),
+        new Features\EnforceChecklist($registry),
     ];
 
     foreach ($features as $feature) {
