@@ -1,0 +1,30 @@
+<?php
+
+/**
+ * {{ psr4ClassName inputs.featureName }} class file
+ */
+
+declare(strict_types=1);
+
+namespace Alley\WP\PublicationChecklist\\{{ replace (wpNamespace inputs.featureName prefix="Features") "_" "" }};
+
+use Alley\WP\PublicationChecklist\Feature;
+
+/**
+ * {{ psr4ClassName inputs.featureName }} Feature
+ */
+final class {{ psr4ClassName inputs.featureName }} implements Feature
+{
+    /**
+     * Set up the feature.
+     */
+    public function __construct() {}
+
+    /**
+     * Boot the feature.
+     */
+    public function boot(): void
+    {
+        // Add any actions or filters here.
+    }
+}

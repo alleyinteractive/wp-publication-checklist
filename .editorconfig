@@ -12,6 +12,9 @@ indent_size = 4
 indent_style = space
 indent_size = 2
 
+[*.{php,hbs}]
+indent_style = space
+
 # Dotfiles
 [.*]
 indent_style = space
