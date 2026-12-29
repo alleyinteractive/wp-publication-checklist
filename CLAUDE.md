@@ -21,4 +21,5 @@ Built from `create-wordpress-plugin`. Entries are compiled by `alley-build` and 
 - Add behavior through `Feature` classes in `src/Features/`, registered in `src/main.php`.
 - PHP is PSR-4 with CamelCase classes and camelCase methods and variables. Only global functions, hooks, and test methods use snake_case. Pint formats it, and PHPCS only runs security rules.
 - PHP has to pass `composer test` (pint, phpcs, PHPStan at level max, rector, phpunit). JavaScript has to pass `npm run test`.
-- Tests extend `tests/TestCase.php` and use Mantle Testkit.
+- PHP tests extend `tests/TestCase.php` and use Mantle Testkit.
+- Browser tests are in `tests/e2e/specs/` and run with `npm run test:e2e` after `npm run build`. Use the fixtures from `@wordpress/e2e-test-utils-playwright`. Register checks for them in a plugin in `tests/e2e/plugins/`, and turn it on with `usePlugins()`.

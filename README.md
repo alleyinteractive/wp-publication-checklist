@@ -191,7 +191,10 @@ composer install && npm install
 composer dev   # wp-env and the asset watcher
 composer test  # pint, phpcs (security rules only), phpstan, rector, and phpunit
 npm run test   # types, eslint, stylelint, and jest
+npm run build && npm run test:e2e  # browser tests, which need Docker
 ```
+
+The browser tests use [Playwright](https://playwright.dev/) and the latest version of WordPress. They run on their own site at `http://localhost:8889`, so your `composer dev` site is left alone. Run `npx playwright install chromium` once first. Arguments go after `--`, such as `npm run test:e2e -- --ui` or `npm run test:e2e -- classic-editor`. The tests for super admins need a network, so they have their own site and command: `npm run test:e2e:multisite`. To move the local site to the newest WordPress release, run `npm run env:test -- start --update`.
 
 The plugin is built on [create-wordpress-plugin](https://github.com/alleyinteractive/create-wordpress-plugin) and [alley-scripts](https://github.com/alleyinteractive/alley-scripts). Use `npm run create-entry`, `npm run create-slotfill`, and `npm run scaffold` to add entry points and features.
 

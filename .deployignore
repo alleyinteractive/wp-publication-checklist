@@ -6,9 +6,12 @@
 .scaffolder
 .scoper
 .wp-env.json
+.wp-env.multisite.json
+.wp-env.test.json
 *.sql
 *.tar.gz
 *.zip
+artifacts
 babel.config.js
 bin
 CLAUDE.md
@@ -23,6 +26,8 @@ output.log
 phpstan.neon
 phpunit.xml
 pint.json
+playwright.config.ts
+playwright.multisite.config.ts
 .phpunit-watcher.yml
 rector.php
 tests
