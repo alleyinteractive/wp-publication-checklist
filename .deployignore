@@ -6,6 +6,7 @@
 .scaffolder
 .scoper
 .wp-env.json
+.wp-env.multisite.json
 .wp-env.test.json
 *.sql
 *.tar.gz
@@ -26,6 +27,7 @@ phpstan.neon
 phpunit.xml
 pint.json
 playwright.config.ts
+playwright.multisite.config.ts
 .phpunit-watcher.yml
 rector.php
 tests

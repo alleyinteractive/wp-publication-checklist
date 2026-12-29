@@ -92,12 +92,15 @@ jobs:
       - name: Run browser tests
         run: npm run test:e2e
 
+      - name: Run multisite browser tests
+        run: npm run test:e2e:multisite
+
       - name: Upload report
         uses: actions/upload-artifact@v7
         if: ${{ failure() }}
         with:
           name: playwright-report
-          path: artifacts/report
+          path: artifacts/*report
           retention-days: 14
   # This required job ensures that all PR checks have passed before merging.
   all-pr-checks-passed:

@@ -16,7 +16,9 @@
 /Makefile export-ignore
 /.wp-env.json export-ignore
 /.wp-env.test.json export-ignore
+/.wp-env.multisite.json export-ignore
 /playwright.config.ts export-ignore
+/playwright.multisite.config.ts export-ignore
 
 #
 # Auto detect text files and perform LF normalization.

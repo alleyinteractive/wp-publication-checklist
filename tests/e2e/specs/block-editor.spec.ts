@@ -169,6 +169,7 @@ test.describe('Block editor', () => {
     baseURL, browser, browserName, requestUtils,
   }) => {
     const user = { username: 'contributor', password: 'password' };
+    await requestUtils.deleteAllUsers();
     await requestUtils.createUser({ ...user, email: 'contributor@example.org', roles: ['contributor'] });
 
     const context = await browser.newContext({

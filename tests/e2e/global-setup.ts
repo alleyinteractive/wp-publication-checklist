@@ -26,6 +26,5 @@ export default async function globalSetup(config: FullConfig) {
   await requestUtils.deleteAllPosts();
   await requestUtils.deleteAllPages();
   await requestUtils.deleteAllMedia();
-  await requestUtils.deleteAllUsers();
   await requestUtils.resetPreferences();
 }
