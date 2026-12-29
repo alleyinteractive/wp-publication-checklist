@@ -55,11 +55,56 @@ jobs:
           php-version: '${{ matrix.php }}'
           wordpress-version: '${{ matrix.wordpress }}'
           skip-wordpress-install: 'true'
+  e2e-tests:
+    if: github.event.pull_request.draft == false
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}-e2e
+      cancel-in-progress: true
+    name: "Browser Tests WordPress latest"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read Node version
+        id: nvmrc
+        run: echo "version=$(cat .nvmrc)" >> "$GITHUB_OUTPUT"
+
+      - name: Install and build
+        uses: alleyinteractive/action-test-node@develop
+        with:
+          node-version: ${{ steps.nvmrc.outputs.version }}
+          skip-audit: 'true'
+          skip-test: 'true'
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          tools: composer
+
+      - name: Install Composer autoloader
+        run: composer install --no-dev --no-interaction --no-progress
+
+      - name: Install Chromium
+        run: npx playwright install chromium --with-deps
+
+      - name: Run browser tests
+        run: npm run test:e2e
+
+      - name: Upload report
+        uses: actions/upload-artifact@v7
+        if: ${{ failure() }}
+        with:
+          name: playwright-report
+          path: artifacts/report
+          retention-days: 14
   # This required job ensures that all PR checks have passed before merging.
   all-pr-checks-passed:
     name: All PR checks passed
     needs:
       - pr-tests
+      - e2e-tests
     runs-on: ubuntu-latest
     if: always()
     steps:
